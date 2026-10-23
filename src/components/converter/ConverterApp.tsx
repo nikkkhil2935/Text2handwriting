@@ -675,16 +675,24 @@ export default function ConverterApp({
 
   const formulaPreviewRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    let isCurrent = true;
     if (isFormulaModalOpen && formulaPreviewRef.current) {
-      try {
-        katex.render(latexInput, formulaPreviewRef.current, {
-          throwOnError: false,
-          displayMode: true
-        });
-      } catch (err) {
-        console.error(err);
-      }
+      loadKatex().then(katex => {
+        if (isCurrent && formulaPreviewRef.current) {
+          try {
+            katex.render(latexInput, formulaPreviewRef.current, {
+              throwOnError: false,
+              displayMode: true
+            });
+          } catch (err) {
+            console.error(err);
+          }
+        }
+      });
     }
+    return () => {
+      isCurrent = false;
+    };
   }, [latexInput, isFormulaModalOpen]);
 
   const [tablePreviewUrl, setTablePreviewUrl] = useState('');

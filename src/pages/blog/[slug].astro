@@ -1,125 +1,197 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { BLOG_POSTS } from '../../lib/blog-data';
+import { BLOG_POSTS, RETIRED_SLUG_REDIRECTS } from '../../lib/blog-data';
 import AdSlot from '../../components/common/AdSlot.astro';
 import RelatedTools from '../../components/common/RelatedTools.astro';
 
 export async function getStaticPaths() {
-  return BLOG_POSTS.map(post => ({
+  const canonicalPaths = BLOG_POSTS.map(post => ({
     params: { slug: post.slug },
-    props: { post }
+    props: { post, redirectTarget: null }
   }));
+
+  const redirectPaths = Object.entries(RETIRED_SLUG_REDIRECTS).map(([oldSlug, newSlug]) => ({
+    params: { slug: oldSlug },
+    props: { post: null, redirectTarget: `/blog/${newSlug}/` }
+  }));
+
+  return [...canonicalPaths, ...redirectPaths];
 }
 
-const { post } = Astro.props;
+const { post, redirectTarget } = Astro.props;
+
+// If this is a retired post being redirected
+if (redirectTarget) {
+  // Handled in HTML template below with meta refresh & canonical
+}
+
+const canonicalUrl = post 
+  ? `https://texttohandwriting.me/blog/${post.slug}/` 
+  : `https://texttohandwriting.me${redirectTarget}`;
 
 // Related posts resolver
-const relatedPosts = BLOG_POSTS.filter(p => post.relatedSlugs?.includes(p.slug));
+const relatedPosts = post 
+  ? BLOG_POSTS.filter(p => p.slug !== post.slug && (post.relatedSlugs?.includes(p.slug) || p.category === post.category)).slice(0, 4)
+  : [];
 
-// Inject structured data for the article page
-const articleSchema = {
+// Structured data for the article page
+const articleSchema = post ? {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
   'headline': post.title,
   'description': post.description,
   'datePublished': post.date,
   'author': {
-    '@type': 'Organization',
-    'name': 'Text to Handwriting'
+    '@type': 'Person',
+    'name': post.author || 'Nikhil Patil',
+    'url': 'https://texttohandwriting.me/about-us/'
   },
   'publisher': {
     '@type': 'Organization',
     'name': 'Text to Handwriting',
+    'url': 'https://texttohandwriting.me/',
     'logo': {
       '@type': 'ImageObject',
       'url': 'https://texttohandwriting.me/favicon.svg'
     }
   }
-};
+} : undefined;
 ---
 
-<BaseLayout
-  title={post.title}
-  description={post.description}
-  activeTab="blog"
-  schema={articleSchema}
->
-  <article class="max-w-3xl mx-auto space-y-6">
-    
-    <!-- Breadcrumbs -->
-    <nav class="text-[10px] font-mono text-mute uppercase flex items-center space-x-1.5 border-b border-hairline pb-4">
-      <a href="/" class="hover:text-primary">Home</a>
-      <span>/</span>
-      <a href="/blog" class="hover:text-primary">Blog</a>
-      <span>/</span>
-      <span class="text-body font-semibold truncate max-w-[200px]">{post.title}</span>
-    </nav>
-
-    <!-- Ad Slot: Below header -->
-    <AdSlot slotId="header-leaderboard" />
-
-    <!-- Article Header -->
-    <header class="space-y-3">
-      <div class="flex items-center space-x-2 text-[10px] font-mono text-mute">
-        <span>{post.date}</span>
-        <span>|</span>
-        <span>{post.readTime}</span>
-        <span>|</span>
-        <span class="text-link font-semibold uppercase">{post.category}</span>
-      </div>
-      <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-primary font-mono leading-tight">{post.title}</h1>
-      <p class="text-xs text-mute font-mono">Written by {post.author}</p>
-    </header>
-
-    <!-- Main Content Body (Structured Prose) -->
-    <div 
-      class="prose max-w-none text-xs md:text-sm text-body leading-relaxed space-y-4 pt-4 border-t border-hairline
-        [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-primary [&_h2]:font-mono [&_h2]:pt-4 [&_h2]:pb-1
-        [&_p]:text-body [&_p]:leading-relaxed
-        [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5
-        [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-1.5
-        [&_pre]:bg-canvas-soft-2 [&_pre]:p-4 [&_pre]:rounded-lg [&_pre]:overflow-x-auto [&_pre]:border [&_pre]:border-hairline [&_pre]:font-mono [&_pre]:text-xs
-        [&_code]:text-primary [&_code]:font-mono [&_code]:bg-canvas-soft-2 [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-xs
-        [&_blockquote]:border-l-4 [&_blockquote]:border-hairline-strong [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-mute [&_blockquote]:my-4"
-      set:html={post.content}
-    />
-
-    <!-- Actionable Tool Call to Action Box -->
-    <div class="border border-hairline bg-canvas-soft-2 p-5 rounded-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mt-6">
-      <div class="space-y-1">
-        <h4 class="font-mono font-bold text-xs uppercase text-primary">Test These Settings in the Converter</h4>
-        <p class="text-xs text-mute">Convert your notes with 20+ realistic fonts, custom margins, and 300 DPI PDF export.</p>
-      </div>
-      <div class="flex items-center gap-2 w-full sm:w-auto">
-        <a href="/" class="px-4 py-2 bg-primary text-canvas font-mono text-xs font-semibold rounded hover:opacity-90 transition-opacity text-center flex-1 sm:flex-none">Open Converter</a>
-        <a href="/assignment-formatter" class="px-4 py-2 border border-hairline bg-canvas font-mono text-xs font-semibold text-primary rounded hover:border-hairline-strong transition-colors text-center flex-1 sm:flex-none">Assignment Maker</a>
+{!post ? (
+  <BaseLayout
+    title="Redirecting to Consolidated Guide - Text to Handwriting"
+    description="This article has been merged into our comprehensive guide."
+    activeTab="blog"
+    canonicalUrl={canonicalUrl}
+  >
+    <head slot="head">
+      <meta http-equiv="refresh" content={`0;url=${redirectTarget}`} />
+    </head>
+    <div class="max-w-xl mx-auto py-16 text-center space-y-4 font-mono">
+      <h1 class="text-xl font-bold text-primary">Article Updated & Consolidated</h1>
+      <p class="text-xs text-mute leading-relaxed">
+        This topic has been merged into our expanded, in-depth masterclass.
+      </p>
+      <div class="pt-2">
+        <a 
+          href={redirectTarget} 
+          class="btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider"
+        >
+          <span>Continue to Guide &rarr;</span>
+        </a>
       </div>
     </div>
+  </BaseLayout>
+) : (
+  <BaseLayout
+    title={`${post.title} - Text to Handwriting`}
+    description={post.description}
+    activeTab="blog"
+    canonicalUrl={canonicalUrl}
+    schema={articleSchema}
+  >
+    <article class="max-w-3xl mx-auto space-y-6">
+      
+      <!-- Breadcrumbs -->
+      <nav class="text-[10px] font-mono text-mute uppercase flex items-center space-x-1.5 border-b border-hairline pb-4" aria-label="Breadcrumbs">
+        <a href="/" class="hover:text-primary">Home</a>
+        <span>/</span>
+        <a href="/blog" class="hover:text-primary">Blog</a>
+        <span>/</span>
+        <span class="text-body font-semibold truncate max-w-[200px]">{post.title}</span>
+      </nav>
 
-    <!-- Ad Slot: Between blog contents (mocked bottom of article) -->
-    <AdSlot slotId="blog-in-content" />
+      <!-- Ad Slot: Below header -->
+      <AdSlot slotId="header-leaderboard" />
 
-    <!-- Related Articles Footer -->
-    {relatedPosts.length > 0 && (
-      <footer class="border-t border-hairline pt-6 mt-8 space-y-4">
-        <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-primary">Related Writing</h4>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {relatedPosts.map(rel => (
-            <a 
-              href={`/blog/${rel.slug}`} 
-              class="block border border-hairline bg-canvas hover:border-hairline-strong p-4 rounded-lg shadow-sm transition-all group"
-            >
-              <span class="text-[9px] font-mono text-mute">{rel.date}</span>
-              <h5 class="text-xs font-semibold text-primary group-hover:text-link transition-colors font-mono mt-1">{rel.title}</h5>
-            </a>
-          ))}
+      <!-- Article Header -->
+      <header class="space-y-3">
+        <div class="flex items-center space-x-2 text-[10px] font-mono text-mute">
+          <span>{post.date}</span>
+          <span>|</span>
+          <span>{post.readTime}</span>
+          <span>|</span>
+          <span class="text-link font-semibold uppercase">{post.category}</span>
         </div>
-      </footer>
-    )}
+        <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-primary font-mono leading-tight">{post.title}</h1>
+        <div class="flex items-center gap-2 pt-1 text-xs font-mono text-mute">
+          <span class="w-6 h-6 rounded-full bg-canvas-soft-2 border border-hairline flex items-center justify-center font-bold text-[10px] text-primary">NP</span>
+          <span>By <a href="/about-us" class="text-primary font-semibold hover:underline">{post.author}</a></span>
+        </div>
+      </header>
 
-  </article>
+      <!-- Main Content Body (Structured Prose) -->
+      <div 
+        class="prose max-w-none text-xs md:text-sm text-body leading-relaxed space-y-4 pt-4 border-t border-hairline
+          [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-primary [&_h2]:font-mono [&_h2]:pt-4 [&_h2]:pb-1
+          [&_h3]:text-sm [&_h3]:font-bold [&_h3]:text-primary [&_h3]:font-mono [&_h3]:pt-2
+          [&_p]:text-body [&_p]:leading-relaxed
+          [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5
+          [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-1.5
+          [&_pre]:bg-canvas-soft-2 [&_pre]:p-4 [&_pre]:rounded-lg [&_pre]:overflow-x-auto [&_pre]:border [&_pre]:border-hairline [&_pre]:font-mono [&_pre]:text-xs
+          [&_code]:text-primary [&_code]:font-mono [&_code]:bg-canvas-soft-2 [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-xs
+          [&_blockquote]:border-l-4 [&_blockquote]:border-hairline-strong [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-mute [&_blockquote]:my-4"
+        set:html={post.content}
+      />
 
-  <!-- Internal Backlinks: Free Tools -->
-  <RelatedTools current="/blog" heading="Try Our Free Handwriting Tools" />
+      <!-- Author Bio Box (E-E-A-T Trust Signal) -->
+      <div class="border border-hairline bg-canvas p-5 rounded-lg flex flex-col sm:flex-row items-start sm:items-center gap-4 mt-8 shadow-xs">
+        <div class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center font-mono font-bold text-base shrink-0 border border-hairline">
+          NP
+        </div>
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <h3 class="font-bold text-primary font-mono text-xs">About the Author: Nikhil Patil</h3>
+            <span class="text-[10px] text-mute font-mono">• Lead Developer</span>
+          </div>
+          <p class="text-xs text-mute leading-relaxed">
+            Nikhil is an independent software developer building client-side typography and productivity tools. He developed Text to Handwriting using modern HTML5 Canvas, Web Workers, and accessible web standards. Read more on our <a href="/about-us" class="text-link underline hover:text-primary">About Us</a> page.
+          </p>
+        </div>
+      </div>
 
-</BaseLayout>
+      <!-- Actionable Tool Call to Action Box -->
+      <div class="border border-hairline bg-canvas-soft-2 p-5 rounded-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mt-6">
+        <div class="space-y-1">
+          <h4 class="font-mono font-bold text-xs uppercase text-primary">Test These Settings in the Converter</h4>
+          <p class="text-xs text-mute">Convert your notes with 20+ realistic fonts, custom margins, and 300 DPI PDF export.</p>
+        </div>
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <a href="/" class="px-4 py-2 bg-primary text-on-primary font-mono text-xs font-semibold rounded hover:opacity-90 transition-opacity text-center flex-1 sm:flex-none">Open Converter</a>
+          <a href="/assignment-formatter" class="px-4 py-2 border border-hairline bg-canvas font-mono text-xs font-semibold text-primary rounded hover:border-hairline-strong transition-colors text-center flex-1 sm:flex-none">Assignment Maker</a>
+        </div>
+      </div>
+
+      <!-- Ad Slot: Between blog contents (mocked bottom of article) -->
+      <AdSlot slotId="blog-in-content" />
+
+      <!-- Related Articles Footer -->
+      {relatedPosts.length > 0 && (
+        <footer class="border-t border-hairline pt-6 mt-8 space-y-4">
+          <h4 class="text-xs font-mono font-bold uppercase tracking-wider text-primary">Related Guides</h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {relatedPosts.map(rel => (
+              <a 
+                href={`/blog/${rel.slug}`} 
+                class="block border border-hairline bg-canvas hover:border-hairline-strong p-4 rounded-lg shadow-sm transition-all group"
+              >
+                <div class="flex items-center justify-between text-[9px] font-mono text-mute">
+                  <span>{rel.date}</span>
+                  <span class="text-link uppercase font-semibold">{rel.category}</span>
+                </div>
+                <h5 class="text-xs font-semibold text-primary group-hover:text-link transition-colors font-mono mt-1.5">{rel.title}</h5>
+                <p class="text-[11px] text-mute line-clamp-2 mt-1 leading-normal">{rel.description}</p>
+              </a>
+            ))}
+          </div>
+        </footer>
+      )}
+
+    </article>
+
+    <!-- Internal Backlinks: Free Tools -->
+    <RelatedTools current="/blog" heading="Try Our Free Handwriting Tools" />
+
+  </BaseLayout>
+)}
