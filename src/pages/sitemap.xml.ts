@@ -9,7 +9,6 @@ export const GET: APIRoute = async () => {
     { url: '', priority: '1.0', changefreq: 'daily' },
     { url: '/en', priority: '0.9', changefreq: 'daily' },
     { url: '/hi', priority: '0.9', changefreq: 'daily' },
-    { url: '/hindi', priority: '0.9', changefreq: 'daily' },
     { url: '/es', priority: '0.9', changefreq: 'daily' },
     { url: '/fr', priority: '0.9', changefreq: 'daily' },
     { url: '/de', priority: '0.9', changefreq: 'daily' },
@@ -44,7 +43,7 @@ export const GET: APIRoute = async () => {
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${allUrls.map(item => {
-  const isMultilingual = ['', '/en', '/hi', '/hindi', '/es', '/fr', '/de', '/pt', '/id', '/ar'].includes(item.url);
+  const isMultilingual = ['', '/en', '/hi', '/es', '/fr', '/de', '/pt', '/id', '/ar'].includes(item.url);
   const alternates = isMultilingual ? `
     <xhtml:link rel="alternate" hreflang="x-default" href="${siteUrl}/" />
     <xhtml:link rel="alternate" hreflang="en" href="${siteUrl}/en" />

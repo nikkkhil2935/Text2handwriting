@@ -5,22 +5,21 @@ import AdSlot from '../components/common/AdSlot.astro';
 const aboutSchema = {
   '@context': 'https://schema.org',
   '@type': 'AboutPage',
-  'name': 'About Us - Text to Handwriting',
-  'description': 'Learn about the history and mission of Text to Handwriting, the leading realistic text-to-handwriting platform for students, educators, and creative professionals.',
-  'publisher': {
-    '@type': 'Organization',
-    'name': 'Text to Handwriting',
-    'logo': {
-      '@type': 'ImageObject',
-      'url': 'https://texttohandwriting.me/favicon.svg'
-    }
+  'name': 'About Text to Handwriting - Creator, Mission, and Technical Architecture',
+  'description': 'Learn about Nikhil Patil, the independent developer behind TextToHandwriting.me, the client-side rendering engine, and our commitment to privacy and academic honesty.',
+  'mainEntity': {
+    '@type': 'Person',
+    'name': 'Nikhil Patil',
+    'jobTitle': 'Lead Developer & Creator',
+    'url': 'https://texttohandwriting.me/about-us',
+    'sameAs': 'https://github.com/nikkkhil2935'
   }
 };
 ---
 
 <BaseLayout
-  title="About Us - Our Mission - Text to Handwriting"
-  description="Discover the story behind Text to Handwriting, our advanced browser-based engine, and how we help creators make realistic handwritten pages."
+  title="About Us - Creator, Mission & Architecture - Text to Handwriting"
+  description="Learn about Nikhil Patil, the developer behind Text to Handwriting, our browser-based Canvas engine, and our academic honesty guidelines."
   activeTab="about"
   schema={aboutSchema}
 >
@@ -29,60 +28,112 @@ const aboutSchema = {
 
     <div class="border-b border-hairline pb-4 text-center">
       <h1 class="text-3xl font-bold tracking-tight text-primary uppercase font-mono">About Text to Handwriting</h1>
-      <p class="text-xs text-mute font-mono mt-1">Our mission to bridge digital productivity and handwritten charm.</p>
+      <p class="text-xs text-mute font-mono mt-1">Creator background, technical architecture, and responsible use principles.</p>
     </div>
 
     <div class="space-y-6 text-xs md:text-sm text-body leading-relaxed">
-      <h2 class="text-base font-semibold text-primary font-mono uppercase tracking-tight">Our Origin Story</h2>
-      <p>
-        Text to Handwriting was founded with a simple observation: in an increasingly paperless world, the warmth, authenticity, and personal connection of handwriting are being lost. Students spend hours transcribing assignments, teachers struggle to generate engaging handwriting practice sheets, and creators search for custom cursive letters.
-      </p>
-      <p>
-        To solve this, we designed a browser-based handwriting generator that compiles digital text into authentic handwritten pages. By utilizing modern web technologies like the HTML5 Canvas API and Web Workers, we build handwriting pages with per-character slants, ink bleed simulations, and graphite textures.
-      </p>
-
-      <h2 class="text-base font-semibold text-primary font-mono uppercase tracking-tight">Our Mission & Commitment</h2>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-        <div class="border border-hairline p-4 rounded bg-canvas-soft">
-          <h4 class="font-bold text-primary font-mono text-xs mb-1">Empowering Students</h4>
-          <p class="text-xs">
-            Save time formatting homework and practical records. Choose from neat printing styles to submit clean assignments in seconds.
-          </p>
+      <!-- Creator & Maintainer Section -->
+      <section class="border border-hairline rounded-lg p-6 bg-canvas-soft space-y-4">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-full bg-link/10 border border-link/20 flex items-center justify-center text-link font-mono font-bold text-lg shrink-0">
+            NP
+          </div>
+          <div class="space-y-1">
+            <h2 class="text-base font-bold text-primary font-mono uppercase tracking-tight">Maintained by Nikhil Patil</h2>
+            <p class="text-xs text-mute font-mono">Independent Web Developer & Creator of TextToHandwriting.me</p>
+          </div>
         </div>
-        <div class="border border-hairline p-4 rounded bg-canvas-soft">
-          <h4 class="font-bold text-primary font-mono text-xs mb-1">Supporting Teachers</h4>
-          <p class="text-xs">
-            Generate printable writing practice sheets, customized worksheets, and classroom templates without paper waste.
-          </p>
-        </div>
-        <div class="border border-hairline p-4 rounded bg-canvas-soft">
-          <h4 class="font-bold text-primary font-mono text-xs mb-1">Inspiring Creators</h4>
-          <p class="text-xs">
-            Create custom letters, cursive designs, unique signatures, and styled notebooks for personal journal spreads.
-          </p>
-        </div>
-      </div>
+        <p>
+          TextToHandwriting.me was created and is actively maintained by <strong>Nikhil Patil</strong>. The project began as a personal utility to solve a practical dilemma: turning typed assignments, study outlines, and printable templates into natural handwritten styles without relying on expensive desktop software or sending personal academic notes to remote cloud servers.
+        </p>
+        <p>
+          As an independent developer, I focus on building transparent, client-side web tools that run fast in modern browsers and respect user data privacy. All development, updates, font integrations, and maintenance for this site are handled directly by me.
+        </p>
+      </section>
 
-      <h2 class="text-base font-semibold text-primary font-mono uppercase tracking-tight">Privacy-First Architecture</h2>
-      <p>
-        Unlike many modern SaaS platforms, Text to Handwriting is engineered with absolute respect for user data privacy. <strong>We do not upload your text, sketches, formulas, or images to our servers</strong>. 
-      </p>
-      <p>
-        The entire rendering workflow runs locally inside your browser via client-side JavaScript, Canvas drawing, and background Web Workers. Your documents, signatures, and personal notes remain entirely on your device, making Text to Handwriting a safe and secure choice for students, educators, and businesses alike.
-      </p>
+      <!-- Technical Architecture -->
+      <section class="space-y-3">
+        <h2 class="text-base font-semibold text-primary font-mono uppercase tracking-tight">How the Platform Works: Technical Architecture</h2>
+        <p>
+          Unlike tools that upload user documents to a remote server, TextToHandwriting.me runs <strong>100% locally in your browser</strong>. Here is how the technical stack is structured:
+        </p>
+        <ul class="list-disc pl-5 space-y-2">
+          <li>
+            <strong>Modern Web Framework:</strong> Built with Astro and React for zero-unnecessary-JS page delivery and optimal Core Web Vitals performance.
+          </li>
+          <li>
+            <strong>HTML5 Canvas 2D Rendering:</strong> Generates notebook paper grids, ruled lines, margins, and letterforms directly on an HTML5 canvas element with sub-pixel rendering.
+          </li>
+          <li>
+            <strong>Deterministic Procedural Variation:</strong> Simulates natural human writing variability by applying controlled jitter to character baseline position (&plusmn;0.5px to &plusmn;1.8px), character rotation (&plusmn;2&deg; to &plusmn;4&deg;), and ink stroke opacity using a seeded pseudo-random number generator.
+          </li>
+          <li>
+            <strong>Formula & Diagram Support:</strong> Integrates KaTeX for client-side LaTeX mathematical equation rendering onto transparent canvas overlays.
+          </li>
+          <li>
+            <strong>High-Resolution PDF Generation:</strong> Uses <code class="font-mono text-primary font-semibold">pdf-lib</code> to compile multiple 300 DPI canvas frames into clean, multi-page vector-wrapped PDF documents ready for physical desktop printing.
+          </li>
+        </ul>
+      </section>
 
-      <h2 class="text-base font-semibold text-primary font-mono uppercase tracking-tight">Explore Text to Handwriting</h2>
-      <p>
-        Ready to make your first document? Check out our range of handwriting and design tools:
-      </p>
-      <ul class="list-disc pl-5 space-y-1.5 font-medium">
-        <li><a href="/" class="text-link hover:underline">Single Page Text-to-Handwriting Converter</a></li>
-        <li><a href="/bulk-generator" class="text-link hover:underline">Bulk Document Queue Generator</a></li>
-        <li><a href="/signature-generator" class="text-link hover:underline">Online Handwritten Signature Maker</a></li>
-        <li><a href="/notebook-paper-generator" class="text-link hover:underline">Custom Lined & Graph Paper Maker</a></li>
-        <li><a href="/handwriting-font-preview" class="text-link hover:underline">Compare Handwriting Fonts Side-by-Side</a></li>
-        <li><a href="/assignment-formatter" class="text-link hover:underline">Academic Assignment Page Formatter</a></li>
-      </ul>
+      <!-- Real Capabilities & Practical Limitations -->
+      <section class="space-y-3">
+        <h2 class="text-base font-semibold text-primary font-mono uppercase tracking-tight">Real Capabilities & Practical Limitations</h2>
+        <p>
+          We believe in honest, transparent descriptions of what our tools can and cannot do:
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+          <div class="border border-hairline p-4 rounded bg-canvas space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary text-emerald-600 dark:text-emerald-400">What It Does Well</h3>
+            <ul class="list-disc pl-4 text-xs space-y-1 text-mute">
+              <li>Generates realistic handwritten-style PDFs from typed text in seconds.</li>
+              <li>Supports multi-page assignments with manual and automatic page breaks.</li>
+              <li>Allows custom font uploads (.ttf / .otf) and custom ruled background images.</li>
+              <li>Runs entirely offline once loaded, keeping notes strictly on your device.</li>
+            </ul>
+          </div>
+          <div class="border border-hairline p-4 rounded bg-canvas space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary text-amber-600 dark:text-amber-400">Known Limitations</h3>
+            <ul class="list-disc pl-4 text-xs space-y-1 text-mute">
+              <li>Batch processing 50+ high-res pages simultaneously can consume significant browser RAM.</li>
+              <li>Very complex non-Latin scripts outside Devanagari and Latin may have imperfect ligature joins.</li>
+              <li>Printers require "Actual Size (100%)" setting to align perfectly with pre-printed notebook lines.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Academic Honesty & Ethical Principles -->
+      <section class="space-y-3 border-l-2 border-link pl-4">
+        <h2 class="text-base font-semibold text-primary font-mono uppercase tracking-tight">Academic Honesty & Responsible Use Policy</h2>
+        <p>
+          TextToHandwriting.me is designed for creating printable study aids, handwritten-style templates, design mockups, and personal correspondence.
+        </p>
+        <p>
+          <strong>We do not endorse or support academic dishonesty.</strong> Our tool is not intended to bypass institutional guidelines, evade teacher evaluation, or falsely certify that computer-rendered pages were handwritten by a human when explicit manual handwriting was required. Users are solely responsible for ensuring their use of generated documents complies with their institution's academic integrity policies.
+        </p>
+      </section>
+
+      <!-- How to Provide Feedback -->
+      <section class="space-y-3">
+        <h2 class="text-base font-semibold text-primary font-mono uppercase tracking-tight">Questions, Suggestions & Feedback</h2>
+        <p>
+          I welcome bug reports, suggestions for new handwriting fonts, and general feedback. Please reach out via our <a href="/contact-us" class="text-link hover:underline font-semibold">Contact Page</a> or send an email directly to <a href="mailto:nikhilpatil29032005@gmail.com" class="text-link hover:underline font-mono font-semibold">nikhilpatil29032005@gmail.com</a>.
+        </p>
+      </section>
+
+      <!-- Internal Tool Links -->
+      <section class="space-y-2 pt-2 border-t border-hairline">
+        <h3 class="font-mono font-bold text-xs uppercase text-primary">Explore Our Suite of Tools</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-mono">
+          <a href="/" class="p-2 border border-hairline rounded bg-canvas-soft hover:border-link transition-colors text-link">Generator Studio &rarr;</a>
+          <a href="/bulk-generator" class="p-2 border border-hairline rounded bg-canvas-soft hover:border-link transition-colors text-link">Bulk Queue &rarr;</a>
+          <a href="/assignment-formatter" class="p-2 border border-hairline rounded bg-canvas-soft hover:border-link transition-colors text-link">Assignment Formatter &rarr;</a>
+          <a href="/handwriting-font-preview" class="p-2 border border-hairline rounded bg-canvas-soft hover:border-link transition-colors text-link">Font Showcase &rarr;</a>
+          <a href="/notebook-paper-generator" class="p-2 border border-hairline rounded bg-canvas-soft hover:border-link transition-colors text-link">Paper Generator &rarr;</a>
+          <a href="/signature-generator" class="p-2 border border-hairline rounded bg-canvas-soft hover:border-link transition-colors text-link">Signature Maker &rarr;</a>
+        </div>
+      </section>
     </div>
 
     <AdSlot slotId="footer-leaderboard" />

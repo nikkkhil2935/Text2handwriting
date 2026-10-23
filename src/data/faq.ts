@@ -30,7 +30,7 @@ export const FAQS: FAQItem[] = [
   },
   {
     q: 'Can I use this for school and college assignments?',
-    a: 'Absolutely. Many students use this tool to write practical records, assignment submissions, and homework files to save time. We recommend using neat printing fonts like Architects Daughter or Kalam for academic submissions.'
+    a: 'Yes, for formatting notes, study guides, worksheets, and course materials where handwritten-style presentation is permitted. However, always review your institution\'s academic integrity guidelines and teacher instructions, as assignments requiring physical hand penmanship should be written manually.'
   },
   {
     q: 'What fonts are available on the platform?',

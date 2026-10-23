@@ -4,12 +4,12 @@ import { BLOG_POSTS } from '../../lib/blog-data';
 import AdSlot from '../../components/common/AdSlot.astro';
 import RelatedTools from '../../components/common/RelatedTools.astro';
 
-const categories = ['All', 'Guides', 'Tutorials', 'Design', 'Research'];
+const categories = ['All', 'Guides', 'Tutorials', 'Design', 'Engineering & Design', 'Research'];
 ---
 
 <BaseLayout
-  title="Handwriting Blog & Guides - Text to Handwriting"
-  description="Read 20+ in-depth articles and tutorials on automating school assignments, choosing handwriting fonts, setting up realistic jitter engines, and printing high-res notes."
+  title="Handwriting Guides & Technical Masterclasses - Text to Handwriting"
+  description="Explore comprehensive in-depth guides on handwriting typography, font pairings, mathematical jitter physics, printing calibration, and digital note formatting."
   activeTab="blog"
   showHeroGradient={true}
 >
@@ -19,11 +19,11 @@ const categories = ['All', 'Guides', 'Tutorials', 'Design', 'Research'];
 
     <div class="border-b border-hairline pb-4 flex flex-col md:flex-row md:items-end justify-between gap-4">
       <div>
-        <h1 class="text-3xl font-bold tracking-tight text-primary uppercase font-mono">Writing Guides & Masterclasses</h1>
-        <p class="text-xs text-mute font-mono mt-1">20+ tutorials, typography insights, and assignment automation strategies.</p>
+        <h1 class="text-3xl font-bold tracking-tight text-primary uppercase font-mono">Handwriting Guides & Technical Masterclasses</h1>
+        <p class="text-xs text-mute font-mono mt-1">In-depth typography analyses, printing calibration manuals, and educational note formatting strategies.</p>
       </div>
       <div class="text-[11px] font-mono text-mute bg-canvas-soft-2 px-3 py-1.5 rounded border border-hairline">
-        <span class="text-primary font-bold">{BLOG_POSTS.length}</span> Articles Published
+        <span class="text-primary font-bold">{BLOG_POSTS.length}</span> In-Depth Masterclasses
       </div>
     </div>
 

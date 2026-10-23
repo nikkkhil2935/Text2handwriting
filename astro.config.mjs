@@ -59,7 +59,25 @@ export default defineConfig({
   integrations: [
     react(),
     sitemap({
-      filter: (page) => !page.includes('/404') && !page.includes('/500'),
+      filter: (page) => {
+        if (page.includes('/404') || page.includes('/500')) return false;
+        if (page.endsWith('/hindi') || page.endsWith('/hindi/')) return false;
+        const retiredSlugs = [
+          'how-to-automate-100-pages-of-assignments',
+          'best-handwriting-fonts-for-assignments',
+          'how-to-make-typed-text-look-handwritten',
+          'cursive-vs-print-handwriting-for-homework',
+          'free-printable-notebook-paper-templates',
+          'how-to-create-digital-signature-for-documents',
+          'how-to-print-handwriting-on-ruled-paper-without-lines',
+          'handwriting-speed-vs-typing-why-schools-still-require-handwritten-homework',
+          'how-to-create-realistic-handwritten-lab-records-and-practical-files',
+          'complete-guide-to-handwriting-jitter-and-baseline-drift',
+          'how-to-batch-convert-multiple-assignments-with-csv',
+          'how-to-insert-math-equations-and-diagrams-handwritten-assignments'
+        ];
+        return !retiredSlugs.some(slug => page.includes(`/blog/${slug}`));
+      },
       changefreq: 'weekly',
       priority: 0.7,
       serialize(item) {
