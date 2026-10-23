@@ -1,0 +1,431 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ConverterApp from '../components/converter/ConverterApp';
+import AdSlot from '../components/common/AdSlot.astro';
+import RelatedTools from '../components/common/RelatedTools.astro';
+
+const arFaqs = [
+  {
+    q: 'كيف تعمل أداة تحويل النص إلى خط اليد؟',
+    a: 'تعمل الأداة بالكامل بنسبة 100% داخل متصفحك عبر تقنيات HTML5 Canvas وWeb Workers. يطبق النظام انحرافات عشوائية طبيعية في زاوية ميل الحروف، وارتفاع السطر، وتدفق الحبر لمحاكاة اليد البشرية الحقيقية بدقة.'
+  },
+  {
+    q: 'هل المعادلات الرياضية والجداول تظهر بخلفية شفافة؟',
+    a: 'نعم، يتم عرض معادلات LaTeX العلمية (بواسطة KaTeX) والجداول المرسومة يدوياً بخلفية شفافة تماماً دون أي مربعات بيضاء تحجب سطور الدفتر الأصلية.'
+  },
+  {
+    q: 'هل يمكنني الطباعة مباشرة على أوراق دفتري الحقيقي؟',
+    a: 'بالتأكيد. يمكنك إلغاء تفعيل سطور الورقة في لوحة التصدير، وضبط تباعد الأسطر ليتطابق مع سطور دفترك، وتغذية الطابعة بأوراق الدفتر الورقية الفعلية.'
+  },
+  {
+    q: 'هل يتم إرسال نصوصي أو ملفاتي إلى خوادم خارجية؟',
+    a: 'كلا على الإطلاق. تجري كافة العمليات محلياً على جهازك. لا يتم إرسال أي نص أو معادلة أو صورة إلى أي خادم خارجي.'
+  },
+  {
+    q: 'ما هي الدقة الموصى بها للحصول على أفضل جودة طباعة؟',
+    a: 'نوصي دائماً باختيار دقة 300 DPI (جودة فائقة 3x). هذا يضمن حدود حروف حادة وتفاصيل حبر واقعية خالية من أي تشويش عند الطباعة على أوراق A4.'
+  }
+];
+
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  'name': 'محول النص إلى خط اليد الطبيعي (العربية)',
+  'operatingSystem': 'كافة متصفحات الويب',
+  'applicationCategory': 'BrowserApplication',
+  'inLanguage': 'ar',
+  'offers': {
+    '@type': 'Offer',
+    'price': '0',
+    'priceCurrency': 'USD',
+    'availability': 'https://schema.org/InStock'
+  },
+  'description': 'حوّل النص المطبوع إلى خط يد واقعي مجاناً عبر الإنترنت. أكثر من 20 خطاً يدوياً، دفاتر مسطرة، معادلات رياضية شفافة، وتصدير PDF بجودة 300 DPI.',
+  'url': 'https://texttohandwriting.me/ar'
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  'mainEntity': arFaqs.map(faq => ({
+    '@type': 'Question',
+    'name': faq.q,
+    'acceptedAnswer': {
+      '@type': 'Answer',
+      'text': faq.a
+    }
+  }))
+};
+
+const pageSchema = {
+  '@graph': [appSchema, faqSchema]
+};
+
+const arabicSample = `مرحباً بك في محول النص إلى خط اليد الطبيعي!
+
+حوّل واجباتك الدراسية وملاحظاتك ومقالاتك المطبوعة إلى صفحات دفتر مكتوبة بخط اليد بدقة مذهلة.
+
+الميزات الرئيسية:
+• أكثر من 20 خطاً طبيعياً تحاكي حركة اليد البشرية (Kalam, Architects Daughter, Caveat)
+• نماذج أوراق دفاتر متنوعة: مسطر عادي، دفتر A4 بهامش أحمر، مربعات رياضية، وصفحات بيضاء
+• تأثيرات حبر القلم الجاف والحبر السائل بألوان الأزرق الملكي، الأسود، والأحمر
+• معادلات رياضية بصيغة LaTeX وجداول مدمجة بخلفية شفافة تماماً
+• تصدير عالي الدقة بجودة طباعة 300 DPI بصيغتي PDF وPNG
+
+اكتب أو الصق نصك هنا، اضبط الهوامش ومستوى الواقعية، وحمّل صفحاتك المكتوبة بخط اليد جاهزة للطباعة فوراً.`;
+---
+
+<BaseLayout
+  title="محول النص إلى خط اليد - تحويل النص المطبوع إلى خط يد واقعي أونلاين"
+  description="حوّل النص المكتوب إلى خط يد واقعي مجاناً عبر الإنترنت. خطوط دفاتر مدرسية، هوامش قابلة للتعديل، معادلات رياضية شفافة وتنزيل PDF بجودة 300 DPI."
+  canonicalUrl="https://texttohandwriting.me/ar"
+  lang="ar"
+  dir="rtl"
+  schema={pageSchema}
+  showHeroGradient={true}
+  activeTab="home"
+  fullWidth={true}
+>
+  <div class="space-y-6">
+
+    <!-- الترويسة الرئيسية -->
+    <header class="text-center max-w-4xl mx-auto pt-4 pb-2 px-4">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-hairline bg-canvas-soft text-[11px] font-mono text-mute mb-3">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>معالجة محلية داخل المتصفح • جودة طباعة 300 DPI • خصوصية تامة بدون خوادم</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-primary leading-tight">
+        محول النص إلى خط اليد الطبيعي
+      </h1>
+      <p class="text-xs sm:text-sm text-body mt-2 max-w-2xl mx-auto leading-relaxed">
+        حوّل نصوص الواجبات والملاحظات المطبوعة إلى صفحات دفتر مكتوبة باليد مع تباين واقعي في ميلان الحروف وتدفق الحبر وتصدير PDF عالي الوضوح.
+      </p>
+    </header>
+
+    <!-- مساحة إعلانية: الترويسة -->
+    <AdSlot slotId="header-leaderboard" size="leaderboard" />
+
+    <!-- تطبيق المحول التفاعلي -->
+    <section class="w-full max-w-full pb-8" aria-label="أداة تحويل خط اليد">
+      <ConverterApp client:load lang="ar" defaultFont="Kalam" defaultPaper="single-ruled" initialText={arabicSample} />
+    </section>
+
+    <!-- مساحة إعلانية: منتصف المحتوى -->
+    <section class="max-w-5xl mx-auto px-4 py-2" aria-label="إعلان">
+      <AdSlot slotId="content-mid" size="in-content" />
+    </section>
+
+    <!-- المحتوى الموسع لتحسين محركات البحث (10 أقسام متكاملة) -->
+    <div class="max-w-4xl mx-auto py-12 px-4 border-t border-hairline space-y-12 text-body text-xs md:text-sm leading-relaxed">
+
+      <!-- القسم 1 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">01.</span> لماذا تظل الكتابة اليدوية ضرورية في عصر الذكاء الاصطناعي؟
+        </h2>
+        <p>
+          في عالم رقمي تهيمن عليه الخطوط المطبوعة الجافة والمتشابهة، تحمل الكتابة اليدوية بعداً إنسانياً فريداً لا يمكن تعويضه. إن رسالة شخصية، أو واجباً مدرسياً، أو ملخصاً مكتوباً باليد يعكس اهتماماً وعناية لا تمنحها النصوص المطبوعة بالكمبيوتر. وتؤكد دراسات علم النفس المعرفي أن القارئ يتعامل مع النصوص المكتوبة باليد بمزيد من الثقة والتأثر.
+        </p>
+        <p>
+          ومع ذلك، فإن كتابة عشرات الصفحات يدوياً للمهام الدراسية والأوراق البحثية تسبب إجهاداً بدنياً وتستغرق ساعات طويلة مع احتمالية حدوث أخطاء وتلطخ بالحبر. يجمع <strong>محول النص إلى خط اليد</strong> بين سرعة الطباعة باللوحة ودفء المظهر الورقي التقليدي، حيث يحوّل نصوصك فورياً إلى صفحات مكتوبة باليد دون أي عناء.
+        </p>
+        <p>
+          سواء كنت طالباً يجهّز واجباته المدرسية، أو معلماً يعد أوراق تدريب للطلاب، أو ترغب في إرسال خطاب تذكاري جميل، يوفر لك هذا الاستوديو تحكماً كاملاً بالخطوط، الهوامش، أنواع الورق، وألوان الأحبار.
+        </p>
+      </section>
+
+      <!-- القسم 2 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">02.</span> واقعية الخط البشري: كيف يعمل محركنا الذكي؟
+        </h2>
+        <p>
+          تفشل المحولات البسيطة لأنها تكتفي بتطبيق خط يدوياً عادياً: فكل حرف "أ" أو "م" يتطابق تماماً في كل موضع، والسطور مستقيمة بشكل آلي مصطنع، وشفافية الحبر ثابتة لا تتغير. تلاحظ العين البشرية هذه المثالية الرقمية على الفور.
+        </p>
+        <p>
+          أما الكتابة البشرية الحقيقية فتتميز بتغيرات طفيفة مستمرة ناتجة عن حركة اليد وقبضة القلم. يحاكي محركنا أربعة عوامل طبيعية رئيسية:
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+          <div class="border border-hairline bg-canvas p-4 rounded-lg space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary">1. تباين ميل الحروف (Jitter)</h3>
+            <p class="text-xs text-mute">
+              تتغير زاوية القلم بشكل طفيف مع حركة المعصم فوق الصفحة. نطبق انحرافاً ديناميكياً يتراوح بين <strong>&plusmn;2&deg; إلى &plusmn;4&deg;</strong> لكل حرف لكسر النمط الآلي مع الحفاظ على وضوح القراءة.
+            </p>
+          </div>
+          <div class="border border-hairline bg-canvas p-4 rounded-lg space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary">2. تذبذب خط الأساس (Baseline Drift)</h3>
+            <p class="text-xs text-mute">
+              عند الكتابة على أسطر الدفتر، ترتفع الكلمات وتهبط قليلاً عن السطر الإرشادي. نضيف تذبذباً عشوائياً بمقدار <strong>0.5px إلى 1.8px</strong> لكل حرف لمحاكاة التمايل اليدوي الطبيعي.
+            </p>
+          </div>
+          <div class="border border-hairline bg-canvas p-4 rounded-lg space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary">3. اختلاف ضغط وتدفق الحبر</h3>
+            <p class="text-xs text-mute">
+              تؤثر سرعة حركة القلم واحتكاكه بالورق على كثافة الحبر. نقوم بضبط شفافية الحبر بين <strong>85% و100%</strong> لتقليد تأثير أقلام الجاف والحبر السائل بدقة.
+            </p>
+          </div>
+          <div class="border border-hairline bg-canvas p-4 rounded-lg space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary">4. البذرة العشوائية الثابتة (Seed)</h3>
+            <p class="text-xs text-mute">
+              يعتمد النظام على بذرة رياضية مخصصة؛ فعند تعديل النص أو إنشاء صفحات جديدة، يظل توزيع العشوائية متناسقاً وثابتاً عبر المستند.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- القسم 3 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">03.</span> دليل خطوة بخطوة: كيفية إنشاء مستند مكتوب باليد
+        </h2>
+        <p>لن يستغرق إنتاج مستند عالي الجودة أكثر من دقيقتين. اتبع هذه الخطوات البسيطة:</p>
+        <ol class="list-decimal pr-5 space-y-3">
+          <li>
+            <strong>أدخل أو استورد النص:</strong> اكتب مباشرة في مساحة العمل، أو الصق نصوصك، أو اضغط على زر <em>استيراد PDF</em> لاستخراج المحتوى من المقررات أو العروض التقديمية دون كتابة يدوية.
+          </li>
+          <li>
+            <strong>اختر الخط المناسب:</strong> اختر من بين أكثر من 20 خطاً طبيعياً أو ارفع ملف الخط الخاص بك (<code>.ttf</code> أو <code>.otf</code>). استخدم خطوطاً واضحة للواجبات مثل <em>Kalam</em> و<em>Architects Daughter</em>، أو خطوطاً متصلة للرسائل مثل <em>Dancing Script</em>.
+          </li>
+          <li>
+            <strong>حدد نمط الورق والتباعد:</strong> اختر الورق المسطر، أو ورق الدفتر بهامش أحمر، أو الورق الشبكي الهندسي، ثم اضبط تباعد الأسطر ليستقر النص على السطور تماماً.
+          </li>
+          <li>
+            <strong>اختر لون ونوع الحبر:</strong> اختر بين الأزرق الملكي، الكحلي، الأسود الجاف، أو الأحمر التدقيقي. يمكنك أيضاً كتابة كود اللون السداسي (Hex) الخاص بك.
+          </li>
+          <li>
+            <strong>أضف المعادلات والجداول:</strong> أدرج معادلات رياضية بصيغة LaTeX وجداول منسقة بخلفية شفافة تماماً تستقر على سطور الدفتر بطبيعية.
+          </li>
+          <li>
+            <strong>تقسيم الصفحات التلقائي:</strong> للمستندات الطويلة، أضف عبارة <code>---page break---</code> في أي موضع ترغب في بدء صفحة جديدة فيه بشكل منظم.
+          </li>
+          <li>
+            <strong>التصدير بجودة 300 DPI:</strong> حدد صيغة التصدير كملف PNG، أو ملف مضغوط ZIP، أو مستند PDF متكامل بدقة <strong>300 DPI (جودة 3x)</strong> ثم حمّل ملفك.
+          </li>
+        </ol>
+      </section>
+
+      <!-- القسم 4 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">04.</span> جدول مقارنة الخطوط اليدوية المتاحة
+        </h2>
+        <p>
+          يعد اختيار نوع الخط المناسب أمراً حاسماً لضمان المظهر الواقعي والمناسب لمستندك:
+        </p>
+        <div class="overflow-x-auto border border-hairline rounded-lg">
+          <table class="w-full text-right text-xs border-collapse">
+            <thead>
+              <tr class="bg-canvas-soft-2 border-b border-hairline text-primary font-mono uppercase">
+                <th class="p-3">اسم الخط</th>
+                <th class="p-3">أسلوب الكتابة</th>
+                <th class="p-3">الاستخدام الأمثل</th>
+                <th class="p-3">تباعد الأسطر المقترح</th>
+                <th class="p-3">مستوى الوضوح</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-hairline">
+              <tr>
+                <td class="p-3 font-semibold text-primary">Kalam</td>
+                <td class="p-3 text-mute">خط قلم جاف مدرسي</td>
+                <td class="p-3">الواجبات الدراسية، الملخصات، المقالات المدرسية</td>
+                <td class="p-3 font-mono">28px - 30px</td>
+                <td class="p-3 text-green-500 font-bold">10 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Architects Daughter</td>
+                <td class="p-3 text-mute">خط هندسي معماري</td>
+                <td class="p-3">العلوم، الرياضيات، تقارير المختبر</td>
+                <td class="p-3 font-mono">30px - 32px</td>
+                <td class="p-3 text-green-500 font-bold">9.5 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Patrick Hand</td>
+                <td class="p-3 text-mute">حروف دائرية ودية</td>
+                <td class="p-3">ملخصات المواد النظرية، دفاتر الملاحظات</td>
+                <td class="p-3 font-mono">28px - 32px</td>
+                <td class="p-3 text-green-500 font-bold">9 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Caveat</td>
+                <td class="p-3 text-mute">تدوين سريع وعفوي</td>
+                <td class="p-3">قوائم المهام، الملاحظات السريعة في المحاضرات</td>
+                <td class="p-3 font-mono">28px - 32px</td>
+                <td class="p-3 text-green-500 font-bold">8.5 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Dancing Script</td>
+                <td class="p-3 text-mute">خط متصل انسيابي</td>
+                <td class="p-3">الرسائل الشخصية، بطاقات التهنئة، النصوص الأدبية</td>
+                <td class="p-3 font-mono">32px - 36px</td>
+                <td class="p-3 text-yellow-500 font-bold">8 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Sacramento</td>
+                <td class="p-3 text-mute">خط متصل ناعم وأنيق</td>
+                <td class="p-3">البطاقات الرسمية، العناوين التقديرية، الإهداءات</td>
+                <td class="p-3 font-mono">30px - 34px</td>
+                <td class="p-3 text-yellow-500 font-bold">8 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Alex Brush</td>
+                <td class="p-3 text-mute">توقيع كلاسيكي فخم</td>
+                <td class="p-3">التوقيعات الرقمية، الشهادات، الاستمارات</td>
+                <td class="p-3 font-mono">34px - 38px</td>
+                <td class="p-3 text-yellow-500 font-bold">7.5 / 10</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- القسم 5 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">05.</span> ضبط سطور الدفتر ومحاذاة الهوامش
+        </h2>
+        <p>
+          يتمثل الخطأ الشائع في الأدوات الرديئة في طفو الكلمات فوق السطور أو هبوطها غير المتناسق. في الدفاتر الواقعية، ترتكز الأحرف تماماً على السطر بينما تنزل الحروف ذات الذيول (مثل "ر"، "ز"، "و"، "ي") أسفل السطر بسلاسة.
+        </p>
+        <p>تمنحك أداتنا تحكماً دقيقاً بالمليمتر:</p>
+        <ul class="list-disc pr-5 space-y-2">
+          <li><strong>الموضع الرأسي لخط الأساس:</strong> يضبط ارتفاع بداية السطر الأول لترتكز جميع الكلمات بانسجام على أسطر الصفحة.</li>
+          <li><strong>المسافة بين السطور:</strong> تبلغ أسطر الدفاتر العادية 7–8 ملم (28–32 بكسل). يحافظ هذا الخيار على استقرار الكتابة حتى نهاية الصفحة.</li>
+          <li><strong>الهامش الجانبي:</strong> يحدد مسافة البداية لترك فراغ مخصص لترقيم المسائل وملاحظات الأستاذ.</li>
+          <li><strong>خلفيات مخصصة من دفترك:</strong> التقط صورة لصفحة فارغة من دفترك الحقيقي، وارفعها كخلفية للكتابة مباشرة فوقها.</li>
+        </ul>
+      </section>
+
+      <!-- القسم 6 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">06.</span> إرشادات الطباعة الواقعية: 100% تطابق على الورق الحقيقي
+        </h2>
+        <p>
+          للحصول على نتيجة مطبوعة تبدو تماماً وكأنها كُتبت بالقلم اليدوي، احرص على اتباع هذه القواعد الأربع:
+        </p>
+        <div class="space-y-3">
+          <div class="border-r-2 border-link pr-4 space-y-1">
+            <h3 class="font-bold text-primary font-mono text-xs">القاعدة 1: التصدير دائماً بدقة 300 DPI (جودة 3x)</h3>
+            <p class="text-xs text-mute">
+              تعرض شاشات الهواتف والكمبيوتر المحتوى بدقة 72–96 DPI، بينما تتطلب الطابعات 300–600 DPI. تضمن دقة 300 DPI حدود حروف فائقة النقاء وتفاصيل حبر واضحة تماماً.
+            </p>
+          </div>
+          <div class="border-r-2 border-link pr-4 space-y-1">
+            <h3 class="font-bold text-primary font-mono text-xs">القاعدة 2: الطباعة بنسبة 100% (الحجم الفعلي)</h3>
+            <p class="text-xs text-mute">
+              في نافذة طباعة قارئ PDF، لا تختر أبداً "ملاءمة لصفحة الطباعة". فهذا الخيار يقلص الورقة بنسبة 4% إلى 7% مما يربك تطابق الأسطر. اختر دائماً <strong>الحجم الفعلي / 100%</strong>.
+            </p>
+          </div>
+          <div class="border-r-2 border-link pr-4 space-y-1">
+            <h3 class="font-bold text-primary font-mono text-xs">القاعدة 3: الطباعة المباشرة على أوراق دفترك الفعلي</h3>
+            <p class="text-xs text-mute">
+              لأعلى درجة من الواقعية، اطبع على أوراق منزوعة من دفترك المدرسي. قم بإلغاء خيار رسم السطور في إعدادات التصدير، وضع الأوراق المسطرة في درج الطابعة يدوياً.
+            </p>
+          </div>
+          <div class="border-r-2 border-link pr-4 space-y-1">
+            <h3 class="font-bold text-primary font-mono text-xs">القاعدة 4: استخدام ورق عاجي أو بيج مائل للصفرة</h3>
+            <p class="text-xs text-mute">
+              الورق الأبيض الناصع يبدو مصطنعاً وحاداً. أما الورق ذو اللون العاجي أو المائل للصفرة فيخفف تباين الحبر ويعطي الإحساس الدافئ لصفحات الدفاتر اليومية.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- القسم 7 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">07.</span> معادلات الرياضيات LaTeX وجداول بخلفية شفافة
+        </h2>
+        <p>
+          تتطلب أوراق المواد العلمية والهندسية كتابة معادلات معقدة وجداول بيانات. تقدم أداتنا دعماً احترافياً متكاملاً:
+        </p>
+        <ul class="list-disc pr-5 space-y-2">
+          <li>
+            <strong>دعم كامل لصيغ LaTeX عبر KaTeX:</strong> اكتب معادلات علمية بصيغة LaTeX القياسية (مثل <code>\int_&#123;0&#125;^&#123;\infty&#125; e^&#123;-x^2&#125; dx = \frac&#123;\sqrt&#123;\pi&#125;&#125;&#123;2&#125;</code>). وتظهر المعادلات بخلفية شفافة مئة بالمئة لتستقر مباشرة فوق سطور الدفتر دون أي صناديق بيضاء تعزلها.
+          </li>
+          <li>
+            <strong>جداول ذات خطوط مرسومة يدوياً:</strong> أنشئ جداول بحدود مرسومة بعفوية تتناغم مع الخط اليدوي للنص.
+          </li>
+          <li>
+            <strong>إدراج المخططات والصور:</strong> ارفع صور الدوائر الكهربائية أو التفاعلات الكيميائية وضعها في الموضع المناسب على الورقة.
+          </li>
+        </ul>
+      </section>
+
+      <!-- القسم 8 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">08.</span> المعالجة السريعة عبر المولد الجماعي (Bulk Generator)
+        </h2>
+        <p>
+          للمستندات والمقررات الطويلة، يصبح إنشاء صفحة تلو الأخرى أمراً مرهقاً. توفر لك أداة <a href="/bulk-generator" class="text-link underline hover:text-primary">المولد الجماعي (Bulk Generator)</a> إمكانية تحويل الصفحات المتعددة دفعة واحدة:
+        </p>
+        <ul class="list-disc pr-5 space-y-2">
+          <li><strong>فاصل الصفحات:</strong> افصل بين الصفحات بالرمز <code>===</code> داخل مربع الإدخال لمعالجة مستندات كاملة بتمريرة واحدة.</li>
+          <li><strong>رفع ملفات CSV:</strong> استورد ملفات بيانات وجداول لتحويل كل صف أو سؤال إلى صفحة دفترية مستقلة.</li>
+          <li><strong>معالجة سريعة في الخلفية:</strong> تجري معالجة الرسوم عبر Web Workers دون أن تتوقف واجهة المتصفح أو تتأخر.</li>
+          <li><strong>تصدير المستند الموحد:</strong> نزّل كافة الصفحات في ملف PDF ترتيبي واحد أو أرشيف ZIP يضم صور الصفحات المرقمة.</li>
+        </ul>
+      </section>
+
+      <!-- القسم 9 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">09.</span> خصوصية تامة في المتصفح: بدون خوادم وبدون تخزين
+        </h2>
+        <p>
+          أمان بياناتك ونصوصك هو أولويتنا القصوى. تعمل أداتنا وفق <strong>معمارية حصرية داخل المتصفح (Client-Side)</strong>:
+        </p>
+        <ul class="list-disc pr-5 space-y-1.5">
+          <li><strong>لا توجد خوادم خارجية:</strong> تجري كافة عمليات الرسم، وتصيير المعادلات، وتوليد ملفات PDF داخل المتصفح على جهازك.</li>
+          <li><strong>بياناتك في أمان معك:</strong> لا يتم حفظ نصوصك، أو واجباتك، أو توقيعاتك على أي خوادم أو قواعد بيانات سحابية.</li>
+          <li><strong>عمل متواصل بدون إنترنت:</strong> بعد تحميل الصفحة لأول مرة، يمكنك استخدام كافة أدوات التطبيق حتى في وضع عدم الاتصال بالشبكة.</li>
+        </ul>
+      </section>
+
+      <!-- القسم 10 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">10.</span> النزاهة الأكاديمية والاستخدام الأخلاقي
+        </h2>
+        <p>
+          صُممت هذه الأداة لمساعدتك في زيادة الإنتاجية الدراسية، تحسين العروض التقديمية، وتصميم الخطابات الجميلة. يرجى استخدامها بمسؤولية:
+        </p>
+        <ul class="list-disc pr-5 space-y-1.5">
+          <li>استخدم الأداة لتنظيم دفاتر ملاحظاتك الشخصية وتنسيق أفكارك بجمالية ورقية.</li>
+          <li><strong>لا</strong> تستخدم الأداة لمخالفة اللوائح الأكاديمية التي تشترط أداء التقييمات بخط اليد المباشر داخل قاعات الاختبار.</li>
+          <li>احرص دوماً على اتباع معايير مؤسستك التعليمية. اطلع على <a href="/disclaimer" class="text-link underline hover:text-primary">إخلاء المسؤولية الأكاديمي</a> لمزيد من المعلومات.</li>
+        </ul>
+      </section>
+
+      <!-- قسم الأسئلة الشائعة (FAQ) -->
+      <section class="pt-8 border-t border-hairline space-y-6">
+        <div class="text-center space-y-1">
+          <h2 class="text-lg md:text-xl font-bold tracking-tight text-primary uppercase font-mono">الأسئلة الشائعة (FAQ)</h2>
+          <p class="text-xs text-mute font-mono">إجابات شاملة حول واقعية الخطوط، تصدير ملفات PDF، ونصائح الطباعة الاحترافية.</p>
+        </div>
+        <div class="space-y-3">
+          {arFaqs.map(faq => (
+            <details class="group border border-hairline bg-canvas rounded-lg transition-all [&_summary::-webkit-details-marker]:hidden">
+              <summary class="flex justify-between items-center font-mono font-semibold text-xs text-primary p-4 cursor-pointer select-none">
+                <span>{faq.q}</span>
+                <span class="text-mute group-open:rotate-180 transition-transform font-bold text-xs leading-none">v</span>
+              </summary>
+              <div class="px-4 pb-4 pt-0 text-xs text-body leading-relaxed border-t border-hairline/50 mt-1 pt-2">
+                <p>{faq.a}</p>
+              </div>
+            </details>
+          ))}
+        </div>
+      </section>
+
+    </div>
+
+    <!-- الأدوات ذات الصلة -->
+    <RelatedTools current="/ar" />
+
+    <!-- مساحة إعلانية: التذييل -->
+    <AdSlot slotId="footer-leaderboard" size="leaderboard" />
+
+  </div>
+</BaseLayout>

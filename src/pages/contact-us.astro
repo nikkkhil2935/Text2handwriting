@@ -38,7 +38,7 @@ const contactSchema = {
           <div class="space-y-1">
             <h4 class="text-sm font-bold text-primary font-mono uppercase">Message Drafted Successfully</h4>
             <p class="text-xs text-body leading-relaxed max-w-md mx-auto">
-              Your message has been formatted. If your email application did not open automatically, please send your email directly to <a href="mailto:support@texttohandwriting.me" class="text-link hover:underline">support@texttohandwriting.me</a>.
+              Your message has been formatted. If your email application did not open automatically, please send your email directly to <code class="text-primary font-bold">nikhilpatil29032005 [at] gmail [dot] com</code>.
             </p>
           </div>
           <div>
@@ -104,7 +104,7 @@ const contactSchema = {
           <div class="pt-2">
             <button
               type="submit"
-              class="px-5 py-2.5 rounded-full border border-hairline bg-primary hover:bg-canvas-soft text-on-primary hover:text-primary cursor-pointer transition-colors shadow-sm font-mono text-xs font-bold uppercase tracking-wider"
+              class="w-full sm:w-auto px-6 py-2.5 rounded-full border border-hairline bg-primary hover:bg-canvas-soft text-on-primary hover:text-primary cursor-pointer transition-colors shadow-sm font-mono text-xs font-bold uppercase tracking-wider"
             >
               Send Message
             </button>
@@ -130,7 +130,9 @@ const contactSchema = {
 
             // Formulate mailto link
             const bodyText = `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`;
-            const mailtoUrl = `mailto:support@texttohandwriting.me?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+            const user = 'nikhilpatil29032005';
+            const domain = 'gmail.com';
+            const mailtoUrl = `mailto:${user}@${domain}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
             
             // Open the mail application in background
             window.location.href = mailtoUrl;
@@ -150,29 +152,50 @@ const contactSchema = {
         })();
       </script>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="border border-hairline p-5 rounded bg-canvas-soft space-y-2">
-          <h4 class="font-bold text-primary font-mono text-xs uppercase">Direct Email Support</h4>
-          <p class="text-xs text-body leading-relaxed">
-            Prefer direct email? Send technical queries or custom handwriting font requests to:
-          </p>
-          <p class="text-xs font-mono font-bold text-primary">
-            <code>support@texttohandwriting.me</code>
-          </p>
+      <!-- 3 Support Cards with Perfect Equal-Height Alignment -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+        <div class="border border-hairline p-5 rounded-lg bg-canvas-soft flex flex-col justify-between h-full space-y-3 shadow-xs">
+          <div class="space-y-1.5">
+            <h4 class="font-bold text-primary font-mono text-xs uppercase tracking-tight">Direct Email Support</h4>
+            <p class="text-xs text-body leading-relaxed">
+              Prefer direct email? Send technical queries or custom handwriting font requests to:
+            </p>
+          </div>
+          <div class="pt-2 border-t border-hairline/60">
+            <p class="text-[11px] font-mono font-bold text-primary break-all select-all">
+              <span id="masked-email">nikhilpatil29032005 [at] gmail [dot] com</span>
+            </p>
+            <p class="text-[10px] text-mute font-mono mt-0.5">(anti-spam protected)</p>
+          </div>
         </div>
 
-        <div class="border border-hairline p-5 rounded bg-canvas-soft space-y-2">
-          <h4 class="font-bold text-primary font-mono text-xs uppercase">Support Response SLA</h4>
-          <p class="text-xs text-body leading-relaxed">
-            Our support team monitors incoming messages continuously. We aim to respond to all technical queries within <strong>24 to 48 hours</strong>.
-          </p>
+        <div class="border border-hairline p-5 rounded-lg bg-canvas-soft flex flex-col justify-between h-full space-y-3 shadow-xs">
+          <div class="space-y-1.5">
+            <h4 class="font-bold text-primary font-mono text-xs uppercase tracking-tight">Support Response SLA</h4>
+            <p class="text-xs text-body leading-relaxed">
+              Our support team monitors incoming messages continuously. We aim to respond to all technical queries within <strong>24 to 48 hours</strong>.
+            </p>
+          </div>
+          <div class="pt-2 border-t border-hairline/60">
+            <span class="inline-flex items-center gap-1.5 text-[10px] font-mono text-green-600 dark:text-green-400 font-semibold">
+              <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+              Active Daily Monitoring
+            </span>
+          </div>
         </div>
 
-        <div class="border border-hairline p-5 rounded bg-canvas-soft space-y-2">
-          <h4 class="font-bold text-primary font-mono text-xs uppercase">Report an Issue</h4>
-          <p class="text-xs text-body leading-relaxed">
-            Encountered a bug with canvas rendering or PDF exports? Mention your browser name and OS version in your message for faster resolution.
-          </p>
+        <div class="border border-hairline p-5 rounded-lg bg-canvas-soft flex flex-col justify-between h-full space-y-3 shadow-xs">
+          <div class="space-y-1.5">
+            <h4 class="font-bold text-primary font-mono text-xs uppercase tracking-tight">Report an Issue</h4>
+            <p class="text-xs text-body leading-relaxed">
+              Encountered a bug with canvas rendering or PDF exports? Mention your browser name and OS version in your message for faster resolution.
+            </p>
+          </div>
+          <div class="pt-2 border-t border-hairline/60">
+            <span class="text-[10px] font-mono text-mute">
+              Bug reports prioritized
+            </span>
+          </div>
         </div>
       </div>
     </div>

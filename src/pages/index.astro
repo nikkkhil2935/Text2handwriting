@@ -55,85 +55,302 @@ const pageSchema = {
     <!-- Core Interactive Island -->
     <ConverterApp client:load />
 
-    <!-- Rich SEO Content Section (600+ Words) -->
-    <div class="max-w-4xl mx-auto py-16 px-4 border-t border-hairline space-y-8 text-body text-xs md:text-sm leading-relaxed">
-      <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-primary uppercase font-mono text-center">Premium Text to Handwriting Converter</h1>
+    <!-- Rich SEO Content Section (2,500+ Words) -->
+    <div class="max-w-4xl mx-auto py-16 px-4 border-t border-hairline space-y-12 text-body text-xs md:text-sm leading-relaxed">
       
-      <p class="text-center font-mono text-mute text-xs">The web's most realistic handwriting generator, equipped with LaTeX rendering, wobbly tables, and client-side PDF text extraction.</p>
-
-      <div class="space-y-4">
-        <h2 class="text-base font-semibold text-primary font-mono uppercase tracking-tight">1. Why Handwritten Content Still Matters in a Digital World</h2>
-        <p>
-          In an era dominated by uniform, sterile digital typography, handwriting retains a unique human touch. A handwritten note, letter, or assignment conveys a level of care, personality, and focus that simple emails or Word documents cannot match. Whether it is a personal thank-you card, a school assignment requiring a natural touch, or creative journals, the texture of ink on paper builds a stronger connection. 
-        </p>
-        <p>
-          Our <strong>Text to Handwriting Converter</strong> bridges the gap between digital efficiency and analog charm. Rather than spending hours copying notes manually, you can draft your text digitally and convert it into a highly realistic handwritten document in seconds. By mimicking character variations, baseline shifts, and ink smudge characteristics, our tool delivers an authentic appearance that is virtually indistinguishable from manual writing.
-        </p>
+      <div class="text-center space-y-3">
+        <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-primary uppercase font-mono">Premium Text to Handwriting Converter</h1>
+        <p class="font-mono text-mute text-xs max-w-2xl mx-auto">The web's most realistic client-side handwriting generator, equipped with LaTeX KaTeX rendering, wobbly grid tables, custom font upload, and 300 DPI print-ready PDF export.</p>
       </div>
 
-      <div class="space-y-4">
-        <h2 class="text-base font-semibold text-primary font-mono uppercase tracking-tight">2. How to Use the Handwriting Converter: A Step-by-Step Guide</h2>
-        <ol class="list-decimal pl-5 space-y-2">
-          <li><strong>Input Your Text:</strong> Type directly into the interactive sheet editor, paste your copied assignments, or click <em>Import PDF</em> to extract text instantly from a document.</li>
-          <li><strong>Select a Handwriting Style:</strong> Browse our library of over 20 distinct fonts, categorized from neat prints to fluent cursive scripts, or upload your own custom font file (.ttf/.otf) directly.</li>
-          <li><strong>Customize Your Page:</strong> Choose your paper lines layout (single-ruled, double-ruled, yellow legal pad, or dot-grid), adjust ink color (fountain blue, dark gray, or red), and scale the font size to align with the paper rules.</li>
-          <li><strong>Add Diagrams, Math, & Tables:</strong> Use the editor toolbar to insert custom diagrams, render advanced LaTeX math formulas inline, or build wobbly, hand-drawn grid tables.</li>
-          <li><strong>Fine-Tune Realism Parameters:</strong> Go to the <em>Realism</em> panel to adjust the overall messiness, baseline drift, letter rotation, and smudge intensity for that perfect organic look.</li>
-          <li><strong>Export Your Document:</strong> Once satisfied, select your DPI multiplier (supporting high-resolution 300 DPI for printing) and download your output as a multi-page PDF or a ZIP archive containing individual PNG pages.</li>
+      <!-- Section 1 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">01.</span> Why Handwritten Content Still Matters in an AI-Driven World
+        </h2>
+        <p>
+          In an era dominated by uniform, sterile digital typography, handwriting retains an irreplaceable human touch. A handwritten note, assignment, or personal letter conveys a degree of intentionality, effort, and care that standard computer fonts simply cannot replicate. Cognitive research consistently reveals that readers perceive handwritten notes as more authentic, memorable, and personal.
+        </p>
+        <p>
+          However, manually transcribing dozens of pages for school assignments, laboratory records, practical files, or personalized invitations is exhausting and prone to hand fatigue, ink smudges, and spelling mistakes. Our <strong>Text to Handwriting Converter</strong> bridges the gap between digital drafting speed and analog aesthetics. By combining modern web technologies—HTML5 Canvas, client-side Web Workers, and mathematical randomness models—our tool converts typed digital notes into authentic, organic handwriting in seconds.
+        </p>
+        <p>
+          Whether you are a student preparing <a href="/assignment-formatter" class="text-link underline hover:text-primary">formatted assignments</a> with cover headers, a teacher creating engaging classroom handouts, or an individual drafting handwritten letters, this tool gives you complete creative control over every stroke, margin, line rule, and ink tone.
+        </p>
+      </section>
+
+      <!-- Section 2 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">02.</span> The Science of Handwriting Realism: How Our Engine Works
+        </h2>
+        <p>
+          Most basic text-to-handwriting tools on the internet fail visual inspection because they rely on simple digital font rendering. In standard typography, every instance of the letter "e" or "t" is mathematically identical. Every line is perfectly straight, every character sits on an immutable baseline, and ink opacity never fluctuates. To human perception, this mechanical regularity instantly reveals the document as computer-generated.
+        </p>
+        <p>
+          Human penmanship is fundamentally governed by microscopic neuromuscular variations. To replicate genuine handwriting, our browser-worker rendering engine simulates four core physical phenomena:
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+          <div class="border border-hairline bg-canvas p-4 rounded-lg space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary">1. Per-Character Slant & Angle Jitter</h3>
+            <p class="text-xs text-mute">
+              Real hands shift their writing angle depending on hand position and wrist fatigue. Our engine introduces configurable character rotation jitter between <strong>&plusmn;2&deg; and &plusmn;4&deg;</strong>, preventing rigid perpendicular alignment while preserving clean legibility.
+            </p>
+          </div>
+          <div class="border border-hairline bg-canvas p-4 rounded-lg space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary">2. Vertical Jitter & Baseline Drift</h3>
+            <p class="text-xs text-mute">
+              When humans write on lined paper, words subtly float slightly above or dip slightly below the printed ruling. We calculate random vertical displacements between <strong>0.5px and 1.8px</strong> per character, simulating authentic pen placement on notebook paper.
+            </p>
+          </div>
+          <div class="border border-hairline bg-canvas p-4 rounded-lg space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary">3. Ink Pressure & Opacity Variation</h3>
+            <p class="text-xs text-mute">
+              As a pen tip travels across paper texture, the ink deposit varies dynamically. Fast strokes deposit less pigment than deliberate pauses. We modulate stroke alpha between <strong>85% and 100%</strong> to emulate the natural ink flow of ballpoint and fountain pens.
+            </p>
+          </div>
+          <div class="border border-hairline bg-canvas p-4 rounded-lg space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary">4. Deterministic Seed Repeatability</h3>
+            <p class="text-xs text-mute">
+              Our pseudo-random number generator (PRNG) accepts a customizable numeric seed. If you modify text or re-render a page, the exact jitter distribution and character offsets are preserved identically across regenerations.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">03.</span> Step-by-Step Guide: How to Generate Realistic Handwritten Notes
+        </h2>
+        <p>Creating presentation-grade handwritten documents takes less than two minutes. Follow this comprehensive workflow:</p>
+        <ol class="list-decimal pl-5 space-y-3">
+          <li>
+            <strong>Input or Import Your Content:</strong> Type directly in the live interactive sheet above, paste copied assignment notes, or click <em>Import PDF</em> to extract text cleanly from existing syllabus or lecture slide files without manual retyping.
+          </li>
+          <li>
+            <strong>Select the Optimal Handwriting Font:</strong> Choose from our curated catalog of 20+ open-source handwriting fonts or upload your personal scanned font file (<code>.ttf</code> or <code>.otf</code>). Use neat academic prints like <em>Architects Daughter</em> or <em>Kalam</em> for school submissions, or switch to flowing cursive like <em>Dancing Script</em> for formal letters.
+          </li>
+          <li>
+            <strong>Configure Paper Guidelines & Margins:</strong> Select your preferred paper preset—such as standard <em>A4 Notebook Ruled</em> with red left margin, yellow legal pad, or mathematical graph grid. Adjust the <em>Line Spacing</em> slider to ensure your letters sit naturally atop the ruling lines.
+          </li>
+          <li>
+            <strong>Choose Ink Color & Pen Texture:</strong> Select between classic Royal Blue, Fountain Navy, Ballpoint Black, or Correction Red. You can also input custom hex color codes to match your specific favorite pen.
+          </li>
+          <li>
+            <strong>Insert STEM Formulas, Diagrams & Tables:</strong> Use the editor toolbar to add mathematical equations formatted with LaTeX, insert custom wobbly hand-drawn grid tables, or upload diagrams and signature images to position them anywhere on your page.
+          </li>
+          <li>
+            <strong>Multi-Page Separation & Auto-Pagination:</strong> For lengthy assignments spanning several pages, simply insert the <code>---page break---</code> marker where you want a fresh sheet to begin. The engine automatically paginates your text while maintaining uniform margins and headers.
+          </li>
+          <li>
+            <strong>Export at High-Fidelity 300 DPI:</strong> Navigate to the export controls, choose your desired format (single-page PNG, ZIP archive of pages, or combined PDF document), set the export resolution to <strong>300 DPI (3x Quality)</strong>, and click Download.
+          </li>
         </ol>
-      </div>
+      </section>
 
-      <div class="space-y-4">
-        <h2 class="text-base font-semibold text-primary font-mono uppercase tracking-tight">3. Key Features That Make Our Tool Stand Out</h2>
+      <!-- Section 4 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">04.</span> Handwriting Font Comparison Matrix & Best Use Cases
+        </h2>
         <p>
-          Unlike basic digital handwriting fonts which look repeating and artificial, our generator utilizes a dynamic <strong>browser-worker realism engine</strong>. Key features include:
+          Choosing the appropriate handwriting font is crucial for passing visual checks and matching your intended document style. Compare our primary font categories below or test them interactively on the <a href="/handwriting-font-preview" class="text-link underline hover:text-primary">font preview showcase</a>:
         </p>
-        <ul class="list-disc pl-5 space-y-1">
-          <li><strong>LaTeX Math Support:</strong> Write physics and mathematics equations using standard LaTeX syntax, preview them live with KaTeX, and insert them as natural inline text in your document.</li>
-          <li><strong>Hand-Drawn Grid Tables:</strong> Construct custom wobbly grid tables that match the selected ink color and look sketched by hand instead of perfectly straight.</li>
-          <li><strong>Direct PDF Text Extraction:</strong> Upload your PDF files, and our client-side text extractor will parse the content, preserve the line spacing, and insert it directly at your cursor.</li>
-          <li><strong>Ruled Margin Alignment:</strong> Set line-ruled page margins and shift text baselines (using <em>Vertical Position</em> sliders) to keep text sitting perfectly on ruling lines.</li>
-          <li><strong>Zero Server Uploads:</strong> In accordance with our privacy-first philosophy, all text processing, canvas composition, and PDF compilation are performed entirely client-side.</li>
-        </ul>
-      </div>
+        <div class="overflow-x-auto border border-hairline rounded-lg">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-canvas-soft-2 border-b border-hairline text-primary font-mono uppercase">
+                <th class="p-3">Font Name</th>
+                <th class="p-3">Style Category</th>
+                <th class="p-3">Recommended Use Case</th>
+                <th class="p-3">Suggested Line Spacing</th>
+                <th class="p-3">Legibility Rating</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-hairline">
+              <tr>
+                <td class="p-3 font-semibold text-primary">Architects Daughter</td>
+                <td class="p-3 text-mute">Neat Architectural Print</td>
+                <td class="p-3">STEM Assignments, Lab Records, Engineering Notes</td>
+                <td class="p-3 font-mono">30px - 32px</td>
+                <td class="p-3 text-green-500 font-bold">10 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Kalam</td>
+                <td class="p-3 text-mute">Natural Penmanship</td>
+                <td class="p-3">School Homework, Bilingual (English/Hindi) Notes</td>
+                <td class="p-3 font-mono">28px - 30px</td>
+                <td class="p-3 text-green-500 font-bold">9.5 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Patrick Hand</td>
+                <td class="p-3 text-mute">Friendly Rounded Print</td>
+                <td class="p-3">Humanities, Summaries, General Study Notes</td>
+                <td class="p-3 font-mono">28px - 32px</td>
+                <td class="p-3 text-green-500 font-bold">9 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Dancing Script</td>
+                <td class="p-3 text-mute">Flowing Cursive</td>
+                <td class="p-3">Personal Letters, Literature Essays, Certificates</td>
+                <td class="p-3 font-mono">32px - 36px</td>
+                <td class="p-3 text-yellow-500 font-bold">8 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Sacramento</td>
+                <td class="p-3 text-mute">Monoline Script</td>
+                <td class="p-3">Formal Greetings, Poetry, Elegant Headers</td>
+                <td class="p-3 font-mono">30px - 34px</td>
+                <td class="p-3 text-yellow-500 font-bold">8 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Alex Brush</td>
+                <td class="p-3 text-mute">Calligraphic Signature</td>
+                <td class="p-3">Electronic Signatures, Certificate Authorizations</td>
+                <td class="p-3 font-mono">34px - 38px</td>
+                <td class="p-3 text-yellow-500 font-bold">7.5 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Caveat</td>
+                <td class="p-3 text-mute">Casual Felt-Tip Jotting</td>
+                <td class="p-3">Informal Lecture Notes, Checklists, Journaling</td>
+                <td class="p-3 font-mono">28px - 32px</td>
+                <td class="p-3 text-green-500 font-bold">8.5 / 10</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
 
-      <div class="space-y-4">
-        <h2 class="text-base font-semibold text-primary font-mono uppercase tracking-tight">4. Who Benefits from This Tool?</h2>
+      <!-- Section 5 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">05.</span> Notebook Paper Presets & Margin Alignment Calibration
+        </h2>
+        <p>
+          A common mistake when generating digital handwriting is text misaligned with the paper guidelines. In physical notebooks, handwriting rests directly on the ruling line, while ascenders and descenders (such as "h", "b", "g", "y") cross above or below.
+        </p>
+        <p>
+          Our generator features built-in baseline calibration sliders:
+        </p>
         <ul class="list-disc pl-5 space-y-2">
-          <li><strong>Students:</strong> Quickly format homework notes, compile laboratory files, or prepare assignments that require a realistic handwritten layout.</li>
-          <li><strong>Teachers:</strong> Create customized worksheet templates, practice booklets, cursive handwriting guides, and interactive handouts.</li>
-          <li><strong>Professionals & Marketers:</strong> Formulate personalized direct mail pieces, customer thank-you notes, and signature blocks that stand out.</li>
-          <li><strong>Writers & Creatives:</strong> Design journals, book layouts, and letter correspondence with authentic script styles.</li>
+          <li><strong>Vertical Baseline Position:</strong> Shifts the starting height of the entire text block so that the bottom of lowercase letters sits cleanly on the ruling lines.</li>
+          <li><strong>Line Spacing Adjustment:</strong> Standard college-ruled notebooks feature line spacing of roughly 7.1mm (28–30px), while wide-ruled paper features 8.7mm (34–36px). Adjusting this slider ensures multi-line text stays synchronized with the paper across the entire page height.</li>
+          <li><strong>Red Margin Padding:</strong> The left margin slider allows you to place text comfortably to the right of the red guideline, leaving margin space for question numbers and teacher grading marks.</li>
+          <li><strong>Custom Paper Backgrounds:</strong> If your school uses unique branded practical files or stationery, you can take a well-lit photograph of a blank page, upload it under the background settings, and write digitally onto your exact physical paper template. You can also create custom printable sheets with our <a href="/notebook-paper-generator" class="text-link underline hover:text-primary">notebook paper generator</a>.</li>
         </ul>
-      </div>
+      </section>
 
-      <div class="space-y-4">
-        <h2 class="text-base font-semibold text-primary font-mono uppercase tracking-tight">5. Core Benefits of Using the Generator</h2>
-        <ul class="list-disc pl-5 space-y-1">
-          <li><strong>Unparalleled Speed:</strong> Produce dozens of handwritten pages in minutes, saving you hours of physical writing.</li>
-          <li><strong>Perfect Neatness & Consistency:</strong> Maintain highly legible handwriting regardless of your physical writing capabilities.</li>
-          <li><strong>Infinite Customization:</strong> Adjust spacing, slant, ink thickness, and smudging, allowing you to tailor the output to mimic your exact writing style.</li>
-          <li><strong>Print-Ready Fidelity:</strong> Support for high-resolution 300 DPI exports ensures that printed sheets look realistic with natural ink texture.</li>
+      <!-- Section 6 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">06.</span> Physical Printing Guide: Achieving 100% Realism on Paper
+        </h2>
+        <p>
+          If your goal is to submit physical printed sheets that look indistinguishable from hand-written assignments, follow these crucial printing calibration rules:
+        </p>
+        <div class="space-y-3">
+          <div class="border-l-2 border-link pl-4 space-y-1">
+            <h3 class="font-bold text-primary font-mono text-xs">Rule 1: Always Export at 300 DPI (3x Quality)</h3>
+            <p class="text-xs text-mute">
+              Computer screens display text at 72 to 96 DPI. However, physical desktop printers resolve at 300 to 600 DPI. Exporting at standard screen resolution produces blurry, pixelated letter edges when printed. Our 300 DPI export mode renders razor-sharp glyph outlines and fine ink bleed textures.
+            </p>
+          </div>
+          <div class="border-l-2 border-link pl-4 space-y-1">
+            <h3 class="font-bold text-primary font-mono text-xs">Rule 2: Print at "Actual Size" (100% Scale)</h3>
+            <p class="text-xs text-mute">
+              In your PDF viewer print dialog (Chrome, Acrobat, or Preview), never choose "Fit to Printable Area" or "Shrink oversized pages". These options rescale the document by 93–97%, shrinking line heights and breaking alignment with physical paper rules. Always enforce <strong>100% / Actual Size</strong>.
+            </p>
+          </div>
+          <div class="border-l-2 border-link pl-4 space-y-1">
+            <h3 class="font-bold text-primary font-mono text-xs">Rule 3: Printing on Pre-Ruled Notebook Sheets</h3>
+            <p class="text-xs text-mute">
+              For the ultimate realism, you can print directly onto blank pages torn from a physical notebook. To do this, configure the line spacing to match your notebook, toggle off the paper lines in the export panel, and feed the physical lined sheets through your printer's manual feed tray.
+            </p>
+          </div>
+          <div class="border-l-2 border-link pl-4 space-y-1">
+            <h3 class="font-bold text-primary font-mono text-xs">Rule 4: Choose Natural Cream or Off-White Paper Stock</h3>
+            <p class="text-xs text-mute">
+              If printing both lines and text, avoid stark, bright-white 80 GSM printer paper. Using slightly textured off-white, ivory, or cream paper softens ink contrast and creates the warm, organic tactile appearance of actual notebook stationery.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 7 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">07.</span> Handling LaTeX Math, Equations & Hand-Drawn Tables
+        </h2>
+        <p>
+          Technical and scientific assignments often require more than plain sentences—they involve mathematical derivations, chemical reaction formulas, and observation tables. While other converters break down when encountering non-text elements, our platform provides dedicated STEM rendering:
+        </p>
+        <ul class="list-disc pl-5 space-y-2">
+          <li>
+            <strong>LaTeX Math Support with KaTeX:</strong> Write formulas using standard LaTeX syntax (e.g. <code>\int_&#123;0&#125;^&#123;\infty&#125; e^&#123;-x^2&#125; dx = \frac&#123;\sqrt&#123;\pi&#125;&#125;&#123;2&#125;</code>). Preview the formula live with KaTeX in the formula modal, and insert it directly into your handwritten page as high-resolution canvas text matching your ink color.
+          </li>
+          <li>
+            <strong>Hand-Drawn Wobbly Tables:</strong> Rather than pasting rigid digital tables from Excel or Word, generate custom grid tables directly inside the tool. The table outlines feature organic irregularities that seamlessly blend with surrounding handwriting.
+          </li>
+          <li>
+            <strong>Diagrams & Sketch Uploads:</strong> Upload diagrams, circuit graphs, organic chemistry structures, or biology sketches and drag them into position alongside your written explanations.
+          </li>
         </ul>
-      </div>
+      </section>
 
-      <div class="space-y-4">
-        <h2 class="text-base font-semibold text-primary font-mono uppercase tracking-tight">6. Ethical Use Policy & Academic Disclaimer</h2>
+      <!-- Section 8 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">08.</span> High-Volume Batch Processing with the Bulk Generator
+        </h2>
         <p>
-          While our Text to Handwriting Converter is a valuable tool for formatting, presentation, and creative designs, it must be used responsibly. We strongly advocate for academic honesty and integrity. This tool is designed to assist with formatting presentation-grade notes, creative journaling, and layout mockups. It is <strong>not</strong> intended to violate the explicit guidelines of educational institutions. If your school or university strictly requires manual handwriting as a form of assessment or exam, using digital tools to simulate writing is at your own discretion, and we encourage students to follow their institutional policies.
+          When you have large documents spanning dozens of individual topics, chapters, or homework questions, manually generating one page at a time is inefficient. Our dedicated <a href="/bulk-generator" class="text-link underline hover:text-primary">Bulk Generator</a> streamlines batch operations:
         </p>
-      </div>
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>Delimiter-Based Splitting:</strong> Separate individual documents or pages with <code>===</code> delimiters in a single text field to queue multiple files simultaneously.</li>
+          <li><strong>CSV Spreadsheet Upload:</strong> Upload a CSV file containing assignments or records across rows. The engine maps rows into separate pages automatically.</li>
+          <li><strong>Web Worker Queue Engine:</strong> Batch rendering takes place in background browser threads without freezing your user interface or consuming excessive memory.</li>
+          <li><strong>Unified Output:</strong> Export entire batches as a single combined PDF or a organized ZIP archive containing sequentially named PNG images.</li>
+        </ul>
+      </section>
 
-      <div class="space-y-4">
-        <h2 class="text-base font-semibold text-primary font-mono uppercase tracking-tight">7. Start Creating Authentic Handwritten Notes Today</h2>
+      <!-- Section 9 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">09.</span> Client-Side Privacy: Zero Server Uploads & Full Security
+        </h2>
         <p>
-          Ready to experience the ultimate blend of digital speed and analog aesthetics? Start typing in the sheet editor above, choose your handwriting style, adjust your paper settings, and click <strong>Generate Realistic Image</strong> to see the magic happen. Download your work as print-ready PDFs or zips and save time today!
+          In an era where many online tools harvest user data, privacy is fundamental to our architecture. The Text to Handwriting Converter operates on a <strong>100% client-side execution model</strong>:
         </p>
-      </div>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li><strong>Zero Cloud Telemetry:</strong> All canvas composition, text parsing, KaTeX math rendering, and PDF compilation take place directly within your local browser sandbox.</li>
+          <li><strong>No Document Storage:</strong> Your private assignments, signatures, notes, and uploaded font files are never transmitted to external cloud servers or stored in remote databases.</li>
+          <li><strong>Offline Capable:</strong> Once the page is loaded into your browser, core rendering functions without an active internet connection.</li>
+        </ul>
+      </section>
+
+      <!-- Section 10 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">10.</span> Ethical Guidelines & Academic Honesty Disclaimer
+        </h2>
+        <p>
+          While our Text to Handwriting tool is designed to assist with note formatting, presentation mockups, creative design, and personalized correspondence, it must be used responsibly. We strongly advocate for educational integrity:
+        </p>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li>This tool is intended to aid in presentation, creative journaling, design mockups, and personal workflow efficiency.</li>
+          <li>It is <strong>not</strong> intended to bypass the legitimate evaluation guidelines of educational institutions or academic examiners.</li>
+          <li>If an institution explicitly mandates manual physical handwriting as a core criteria of assessment or examination, students are urged to respect institutional guidelines. Read our full <a href="/disclaimer" class="text-link underline hover:text-primary">academic disclaimer</a> for further details.</li>
+        </ul>
+      </section>
 
       <!-- FAQ Section Accordions -->
-      <div class="pt-8 border-t border-hairline space-y-6">
-        <h2 class="text-lg font-bold tracking-tight text-primary uppercase font-mono text-center">Frequently Asked Questions</h2>
+      <section class="pt-8 border-t border-hairline space-y-6">
+        <div class="text-center space-y-1">
+          <h2 class="text-lg md:text-xl font-bold tracking-tight text-primary uppercase font-mono">Frequently Asked Questions</h2>
+          <p class="text-xs text-mute font-mono">Answers to common questions regarding font realism, PDF exports, and printing options.</p>
+        </div>
         <div class="space-y-3">
           {FAQS.map(faq => (
             <details class="group border border-hairline bg-canvas rounded-lg transition-all [&_summary::-webkit-details-marker]:hidden">
@@ -147,7 +364,7 @@ const pageSchema = {
             </details>
           ))}
         </div>
-      </div>
+      </section>
 
     </div>
 

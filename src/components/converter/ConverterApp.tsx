@@ -1,13 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Download, RefreshCw, Save, Settings, FileText, Sparkles,
-  Info, Check, Upload, Trash2, Image, Table2, Sigma, Pencil, Loader2,
+  Info, Check, Upload, Trash2, Image as ImageIcon, Table2, Sigma, Pencil, Loader2,
   Bold, Italic, Underline, List, ListOrdered, AlignLeft, AlignCenter, AlignRight,
   Indent, Outdent, Maximize2, Minimize2, Copy, Shuffle, FileUp, ChevronLeft, ChevronRight, X
 } from 'lucide-react';
 import katex from 'katex';
 import { FONTS, CATEGORIES, getFontsByCategory, getDefaultBaselineOffset, resolveFontFamily } from '../../lib/fonts';
 import { createPdfFromImages, createZipFromImages, downloadBlob } from '../../lib/exporter';
+import { getTranslation, SUPPORTED_LANGUAGES } from '../../lib/i18n';
 
 // Self-hosted PDF.js loader — bundled with the app instead of a CDN script.
 // The module promise is cached so concurrent imports share a single load.
@@ -264,6 +265,94 @@ const latexToInlineText = (latex: string) => {
   return output || latex.trim();
 };
 
+const renderLatexToDataUrl = async (latex: string, inkColor: string): Promise<string> => {
+  return new Promise((resolve) => {
+    try {
+      if (typeof window === 'undefined') {
+        resolve('');
+        return;
+      }
+      const container = document.createElement('div');
+      container.style.position = 'absolute';
+      container.style.left = '-9999px';
+      container.style.top = '-9999px';
+      container.style.color = inkColor;
+      container.style.fontSize = '26px';
+      container.style.padding = '8px 12px';
+      container.style.background = 'transparent';
+      container.style.display = 'inline-block';
+      document.body.appendChild(container);
+
+      try {
+        katex.render(latex, container, { displayMode: true, throwOnError: false });
+      } catch {
+        container.textContent = latex;
+      }
+
+      const rect = container.getBoundingClientRect();
+      const width = Math.max(140, Math.ceil(rect.width) + 24);
+      const height = Math.max(50, Math.ceil(rect.height) + 20);
+      const katexHtml = container.innerHTML;
+      document.body.removeChild(container);
+
+      const svgString = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+        <foreignObject width="100%" height="100%">
+          <div xmlns="http://www.w3.org/1999/xhtml" style="color:${inkColor};font-family:KaTeX_Main, Cambria Math, Times New Roman, serif;font-size:24px;display:flex;align-items:center;justify-content:center;height:100%;background:transparent;">
+            <style>
+              .katex { font: 1.2em KaTeX_Main, serif; color: ${inkColor}; }
+              .katex-display { margin: 0; }
+            </style>
+            ${katexHtml}
+          </div>
+        </foreignObject>
+      </svg>`;
+
+      const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      const img = document.createElement('img');
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = width * 2;
+        canvas.height = height * 2;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.scale(2, 2);
+          ctx.clearRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0);
+          URL.revokeObjectURL(url);
+          resolve(canvas.toDataURL('image/png'));
+        } else {
+          URL.revokeObjectURL(url);
+          resolve('');
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        // Fallback: draw text representation with canvas
+        const canvas = document.createElement('canvas');
+        canvas.width = width * 2;
+        canvas.height = height * 2;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.scale(2, 2);
+          ctx.clearRect(0, 0, width, height);
+          ctx.fillStyle = inkColor;
+          ctx.font = 'italic 20px "KaTeX_Main", "Times New Roman", serif';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(latexToInlineText(latex), 10, height / 2);
+          resolve(canvas.toDataURL('image/png'));
+        } else {
+          resolve('');
+        }
+      };
+      img.src = url;
+    } catch (err) {
+      console.error('Failed to render latex to image:', err);
+      resolve('');
+    }
+  });
+};
+
 
 const drawTableToDataUrl = (
   rows: string[][],
@@ -358,6 +447,10 @@ const prepareElementsForWorker = async (elements: CanvasElement[]): Promise<any[
 
       let dataUrl = el.dataUrl;
 
+      if (!dataUrl && el.type === 'formula' && el.latexSrc) {
+        dataUrl = await renderLatexToDataUrl(el.latexSrc, '#0000ff');
+      }
+
       if (!dataUrl) {
         return {
           id: el.id,
@@ -371,7 +464,7 @@ const prepareElementsForWorker = async (elements: CanvasElement[]): Promise<any[
       }
 
       try {
-        const img = new window.Image();
+        const img = document.createElement('img');
         img.src = dataUrl;
         await new Promise((resolve, reject) => {
           img.onload = resolve;
@@ -420,14 +513,42 @@ function getFontFromUrl(): string | undefined {
 export default function ConverterApp({
   defaultFont,
   defaultPaper,
-  isAssignmentMode = false
+  isAssignmentMode = false,
+  initialText,
+  lang = 'en'
 }: {
   defaultFont?: string;
   defaultPaper?: string;
-  isAssignmentMode?: boolean
+  isAssignmentMode?: boolean;
+  initialText?: string;
+  lang?: string;
 }) {
+  const [currentLang, setCurrentLang] = useState<string>(() => {
+    if (lang && lang !== 'en') return lang;
+    if (typeof window !== 'undefined') {
+      const p = window.location.pathname.toLowerCase();
+      if (p.startsWith('/hi') || p.startsWith('/hindi')) return 'hi';
+      if (p.startsWith('/es')) return 'es';
+      if (p.startsWith('/fr')) return 'fr';
+      if (p.startsWith('/de')) return 'de';
+      if (p.startsWith('/pt')) return 'pt';
+      if (p.startsWith('/id')) return 'id';
+      if (p.startsWith('/ar')) return 'ar';
+      if (p.startsWith('/en')) return 'en';
+    }
+    return lang || 'en';
+  });
+
+  useEffect(() => {
+    if (lang) {
+      setCurrentLang(lang);
+    }
+  }, [lang]);
+
+  const t = getTranslation(currentLang);
+  const startingText = initialText || SAMPLE_TEXT;
   // Config state
-  const [text, setText] = useState(SAMPLE_TEXT);
+  const [text, setText] = useState(startingText);
   const [fontFamily, setFontFamily] = useState(() => (typeof window !== 'undefined' ? getFontFromUrl() : undefined) || defaultFont || 'Architects Daughter');
   const [paperStyle, setPaperStyle] = useState(defaultPaper || 'single-ruled');
   const [gridSize, setGridSize] = useState(30);
@@ -521,7 +642,7 @@ export default function ConverterApp({
   ]);
 
   // History state for undo/redo
-  const [history, setHistory] = useState<string[]>([SAMPLE_TEXT]);
+  const [history, setHistory] = useState<string[]>([startingText]);
   const [historyIndex, setHistoryIndex] = useState(0);
 
   // Render output state
@@ -1547,7 +1668,7 @@ export default function ConverterApp({
             border: selectedElementId === el.id
               ? '1.5px dashed #0070f3'
               : isInteractive ? '1.5px dashed #cbd5e1' : 'none',
-            backgroundColor: el.type === 'image' ? 'transparent' : (paperStyle === 'legal' ? '#fdfbbe' : '#ffffff'),
+            backgroundColor: 'transparent',
             pointerEvents: isInteractive ? 'auto' : 'none',
             zIndex: 10
           }}
@@ -1623,43 +1744,63 @@ export default function ConverterApp({
         <div className="flex flex-wrap items-center gap-2 text-mute text-[11px]">
           <span className="font-bold text-primary flex items-center gap-1.5">
             <FileText size={13} className="text-link" />
-            <span>{pages.length} {pages.length === 1 ? 'Page' : 'Pages'}</span>
+            <span>{pages.length} {pages.length === 1 ? t.page : t.pages}</span>
           </span>
           <span>•</span>
-          <span>{wordCount.toLocaleString()} words</span>
+          <span>{wordCount.toLocaleString()} {t.words}</span>
           <span>•</span>
-          <span>{charCount.toLocaleString()} chars</span>
+          <span>{charCount.toLocaleString()} {t.chars}</span>
           <span className="hidden sm:inline">•</span>
-          <span className="hidden sm:inline">~{estReadTime} min read</span>
+          <span className="hidden sm:inline">~{estReadTime} {t.minRead}</span>
         </div>
 
         {/* Right: Quick Actions & Export Buttons */}
         <div className="flex flex-wrap items-center gap-2">
+          {/* Quick Language Switcher */}
+          <div className="flex items-center gap-1 bg-canvas-soft-2 px-2 py-0.5 rounded-md border border-hairline text-xs font-mono h-8">
+            <span className="text-[10px] text-mute font-bold uppercase hidden sm:inline">{t.language}:</span>
+            <select
+              value={currentLang}
+              onChange={(e) => {
+                const newLang = e.target.value;
+                setCurrentLang(newLang);
+              }}
+              className="bg-transparent border-none text-[11px] font-mono text-primary font-bold cursor-pointer outline-none focus:ring-0"
+              title={t.selectLanguage}
+            >
+              {SUPPORTED_LANGUAGES.map(l => (
+                <option key={l.code} value={l.code} className="bg-canvas text-body">
+                  {l.flag} {l.native}
+                </option>
+              ))}
+            </select>
+          </div>
+
           {/* Randomize Realism */}
           <button
             onClick={randomizeRealism}
             className="btn-secondary h-8 px-2.5 text-[11px] flex items-center gap-1.5 cursor-pointer font-medium"
-            title="Randomize realism parameters (jitter, slant & drift)"
+            title={t.randomizeTitle}
           >
             <Shuffle size={12} className="text-amber-500" />
-            <span className="hidden sm:inline">Randomize</span>
+            <span className="hidden sm:inline">{t.randomize}</span>
           </button>
 
           {/* Copy Text */}
           <button
             onClick={copyRawText}
             className="btn-secondary h-8 px-2.5 text-[11px] flex items-center gap-1.5 cursor-pointer font-medium"
-            title="Copy raw text to clipboard"
+            title={t.copyTextTitle}
           >
             <Copy size={12} />
-            <span className="hidden sm:inline">Copy Text</span>
+            <span className="hidden sm:inline">{t.copyText}</span>
           </button>
 
           {/* Clear Sheet */}
           <button
             onClick={clearSheetText}
             className="btn-secondary h-8 px-2 text-[11px] flex items-center gap-1 cursor-pointer text-mute hover:text-red-500"
-            title="Clear text from sheet"
+            title={t.clearTextTitle}
           >
             <Trash2 size={12} />
           </button>
@@ -1673,9 +1814,9 @@ export default function ConverterApp({
             className="input-field h-8 text-[11px] bg-canvas border border-hairline py-0 px-2 rounded-md outline-none cursor-pointer w-auto"
             title="PDF Export Quality / Resolution"
           >
-            <option value="1.0">Screen DPI (Fast)</option>
-            <option value="2.0">Medium DPI (150 DPI)</option>
-            <option value="3.0">Print High-Res (300 DPI)</option>
+            <option value="1.0">{t.exportDpiFast}</option>
+            <option value="2.0">{t.exportDpiMedium}</option>
+            <option value="3.0">{t.exportDpiHigh}</option>
           </select>
 
           {/* Primary Quick Download PDF */}
@@ -1683,10 +1824,10 @@ export default function ConverterApp({
             onClick={handleDownloadPdf}
             disabled={rendering}
             className="btn-primary h-8 px-3.5 text-[11px] flex items-center gap-1.5 font-bold cursor-pointer shadow-xs disabled:opacity-50"
-            title="Download high-resolution handwritten PDF"
+            title={t.exportPdfTitle}
           >
             {rendering ? <Loader2 size={12} className="animate-spin" /> : <Download size={12} />}
-            <span>Export PDF</span>
+            <span>{t.exportPdf}</span>
           </button>
         </div>
       </div>
@@ -1697,13 +1838,13 @@ export default function ConverterApp({
 
           {/* Select Handwriting Font */}
           <div className="flex flex-col min-w-0">
-            <span className="text-[10px] text-mute font-bold uppercase mb-1">Handwriting Style</span>
+            <span className="text-[10px] text-mute font-bold uppercase mb-1">{t.handwritingStyle}</span>
             <select
               value={fontFamily}
               onChange={(e) => setFontFamily(e.target.value)}
               className="input-field h-8 bg-canvas text-xs font-mono py-1 px-2 border border-hairline rounded-md outline-none cursor-pointer min-w-0 w-full"
             >
-              <optgroup label="Standard Fonts">
+              <optgroup label={t.standardFonts}>
                 {FONTS.map(font => (
                   <option key={font.name} value={font.family}>
                     {font.family} ({font.category})
@@ -1711,7 +1852,7 @@ export default function ConverterApp({
                 ))}
               </optgroup>
               {customFonts.length > 0 && (
-                <optgroup label="Custom Fonts">
+                <optgroup label={t.customFonts}>
                   {customFonts.map(cf => (
                     <option key={cf.name} value={cf.family}>
                       {cf.family} (custom)
@@ -1724,12 +1865,12 @@ export default function ConverterApp({
 
           {/* Text Formatting Toolbar */}
           <div className="flex flex-col">
-            <span className="text-[10px] text-mute font-bold uppercase mb-1">Format</span>
+            <span className="text-[10px] text-mute font-bold uppercase mb-1">{t.format}</span>
             <div className="flex flex-wrap items-center border border-hairline rounded-md bg-canvas min-h-8">
               <button
                 onClick={() => handleToggleFormat('**')}
                 className={`w-8 h-8 flex items-center justify-center border-r border-hairline transition-colors cursor-pointer ${isBold ? 'bg-primary text-on-primary font-bold' : 'hover:bg-canvas-soft text-body'}`}
-                title="Toggle Bold (Markdown **text**)"
+                title={t.toggleBold}
                 aria-label="Toggle Bold"
               >
                 <Bold size={13} />
@@ -1737,7 +1878,7 @@ export default function ConverterApp({
               <button
                 onClick={() => handleToggleFormat('*')}
                 className={`w-8 h-8 flex items-center justify-center border-r border-hairline transition-colors cursor-pointer ${isItalic ? 'bg-primary text-on-primary font-bold' : 'hover:bg-canvas-soft text-body'}`}
-                title="Toggle Italic / Slant (Markdown *text*)"
+                title={t.toggleItalic}
                 aria-label="Toggle Italic"
               >
                 <Italic size={13} />
@@ -1745,7 +1886,7 @@ export default function ConverterApp({
               <button
                 onClick={() => handleToggleFormat('__')}
                 className={`w-8 h-8 flex items-center justify-center border-r border-hairline transition-colors cursor-pointer ${isUnderline ? 'bg-primary text-on-primary font-bold' : 'hover:bg-canvas-soft text-body'}`}
-                title="Toggle Underline (Markdown __text__)"
+                title={t.toggleUnderline}
                 aria-label="Toggle Underline"
               >
                 <Underline size={13} />
@@ -1753,7 +1894,7 @@ export default function ConverterApp({
               <button
                 onClick={() => insertTextAtCursor('\n- ')}
                 className="w-8 h-8 flex items-center justify-center border-r border-hairline transition-colors cursor-pointer hover:bg-canvas-soft text-body"
-                title="Insert Bullet List"
+                title={t.bulletList}
                 aria-label="Insert Bullet List"
               >
                 <List size={13} />
@@ -1761,7 +1902,7 @@ export default function ConverterApp({
               <button
                 onClick={() => insertTextAtCursor('\n1. ')}
                 className="w-8 h-8 flex items-center justify-center border-r border-hairline transition-colors cursor-pointer hover:bg-canvas-soft text-body"
-                title="Insert Numbered List"
+                title={t.numberedList}
                 aria-label="Insert Numbered List"
               >
                 <ListOrdered size={13} />
@@ -1800,7 +1941,7 @@ export default function ConverterApp({
 
           {/* Insert Elements Toolbar */}
           <div className="flex flex-col">
-            <span className="text-[10px] text-mute font-bold uppercase mb-1">Insert</span>
+            <span className="text-[10px] text-mute font-bold uppercase mb-1">{t.tools}</span>
             <div className="flex flex-wrap items-center border border-hairline rounded-md bg-canvas min-h-8">
               <button
                 onClick={() => {
@@ -1834,21 +1975,21 @@ export default function ConverterApp({
                 className="px-2.5 h-8 border-r border-hairline transition-colors cursor-pointer hover:bg-canvas-soft text-body flex items-center gap-1 font-mono text-[11px]"
                 title="Insert Diagram / Image"
               >
-                <Image size={13} /> <span>Image</span>
+                <ImageIcon size={13} /> <span>{t.toolImage}</span>
               </button>
               <button
                 onClick={() => setIsTableModalOpen(true)}
                 className="px-2.5 h-8 border-r border-hairline transition-colors cursor-pointer hover:bg-canvas-soft text-body flex items-center gap-1 font-mono text-[11px]"
                 title="Insert Hand-Drawn Wobbly Table"
               >
-                <Table2 size={13} /> <span>Table</span>
+                <Table2 size={13} /> <span>{t.toolTable}</span>
               </button>
               <button
                 onClick={() => setIsFormulaModalOpen(true)}
                 className="px-2.5 h-8 border-r border-hairline transition-colors cursor-pointer hover:bg-canvas-soft text-body flex items-center gap-1 font-mono text-[11px]"
                 title="Insert LaTeX Math Formula"
               >
-                <Sigma size={13} /> <span>Math</span>
+                <Sigma size={13} /> <span>{t.toolMath}</span>
               </button>
               <button
                 onClick={() => {
@@ -1857,7 +1998,7 @@ export default function ConverterApp({
                 className={`px-2.5 h-8 border-r border-hairline transition-colors cursor-pointer flex items-center gap-1 font-mono text-[11px] ${isDrawingMode ? 'bg-primary text-on-primary font-bold shadow-xs' : 'hover:bg-canvas-soft text-body'}`}
                 title="Toggle Sketch Drawing Overlay"
               >
-                <Pencil size={13} /> <span>Sketch</span>
+                <Pencil size={13} /> <span>{t.toolSketch}</span>
               </button>
               <button
                 disabled={isPdfImporting}
@@ -1866,7 +2007,7 @@ export default function ConverterApp({
                 title="Import Text from PDF"
               >
                 {isPdfImporting ? <Loader2 size={13} className="animate-spin" /> : <FileUp size={13} />}
-                <span>{isPdfImporting ? 'Reading...' : 'PDF'}</span>
+                <span>{isPdfImporting ? (t.readingPdf || 'Reading...') : t.toolPdf}</span>
               </button>
               <input
                 type="file"
@@ -1896,26 +2037,26 @@ export default function ConverterApp({
 
           {/* Ruled Paper Style */}
           <div className="flex flex-col min-w-0">
-            <span className="text-[10px] text-mute font-bold uppercase mb-1">Paper Lines</span>
+            <span className="text-[10px] text-mute font-bold uppercase mb-1">{t.paperLines}</span>
             <select
               value={paperStyle}
               onChange={(e) => setPaperStyle(e.target.value)}
               className="input-field h-8 bg-canvas text-xs py-1 px-2 border border-hairline rounded-md outline-none cursor-pointer min-w-0 w-full"
             >
-              <option value="plain">Plain White</option>
-              <option value="single-ruled">Single Ruled</option>
-              <option value="double-ruled">Double Ruled</option>
-              <option value="a4-notebook">A4 Notebook</option>
-              <option value="legal">Yellow Legal Pad</option>
-              <option value="graph">Graph Grid</option>
-              <option value="dot-grid">Dot Grid</option>
-              <option value="custom">Custom Background</option>
+              <option value="plain">{t.paperPlain}</option>
+              <option value="single-ruled">{t.paperSingleRuled}</option>
+              <option value="double-ruled">{t.paperDoubleRuled}</option>
+              <option value="a4-notebook">{t.paperA4Notebook}</option>
+              <option value="legal">{t.paperLegal}</option>
+              <option value="graph">{t.paperGraph}</option>
+              <option value="dot-grid">{t.paperDotGrid}</option>
+              <option value="custom">{t.paperCustom}</option>
             </select>
           </div>
 
           {/* Ink Color */}
           <div className="flex flex-col">
-            <span className="text-[10px] text-mute font-bold uppercase mb-1">Ink Color</span>
+            <span className="text-[10px] text-mute font-bold uppercase mb-1">{t.inkColor}</span>
             <div className="flex items-center gap-1.5 h-8 px-2 border border-hairline rounded-md bg-canvas shrink-0">
               {['#0000ff', '#1c1917', '#dc2626'].map(color => (
                 <button
@@ -1923,7 +2064,7 @@ export default function ConverterApp({
                   onClick={() => setInkColor(color)}
                   className="w-4 h-4 rounded-full border border-hairline cursor-pointer relative flex items-center justify-center shrink-0"
                   style={{ backgroundColor: color }}
-                  title={color === '#0000ff' ? 'Blue Ink' : color === '#1c1917' ? 'Black Ink' : 'Red Ink'}
+                  title={color === '#0000ff' ? t.inkBlue : color === '#1c1917' ? t.inkBlack : t.inkRed}
                 >
                   {inkColor === color && (
                     <span className="w-1.5 h-1.5 bg-white rounded-full"></span>
@@ -1935,14 +2076,14 @@ export default function ConverterApp({
                 value={inkColor}
                 onChange={(e) => setInkColor(e.target.value)}
                 className="w-5 h-5 rounded cursor-pointer border border-hairline p-0 bg-transparent shrink-0"
-                title="Custom Ink Color"
+                title={t.customInk}
               />
             </div>
           </div>
 
           {/* Font Size */}
           <div className="flex flex-col">
-            <span className="text-[10px] text-mute font-bold uppercase mb-1">Size ({fontSize}px)</span>
+            <span className="text-[10px] text-mute font-bold uppercase mb-1">{t.size} ({fontSize}px)</span>
             <div className="flex items-center gap-2 h-8">
               <input
                 type="range"
@@ -1958,13 +2099,13 @@ export default function ConverterApp({
 
         {/* View Mode Tabs */}
         <div className="flex flex-col items-center md:items-end">
-          <span className="text-[10px] text-mute font-bold uppercase mb-1">View Mode</span>
+          <span className="text-[10px] text-mute font-bold uppercase mb-1">{t.viewMode}</span>
           <div className="flex items-center bg-canvas-soft-2 p-0.5 rounded-md border border-hairline h-8 text-[11px]">
             <button
               onClick={() => setEditMode('edit')}
               className={`px-3 py-1 rounded transition-colors cursor-pointer ${editMode === 'edit' ? 'bg-canvas text-primary font-semibold shadow-xs' : 'text-mute hover:text-body'}`}
             >
-              Edit Paper
+              {t.editPaper}
             </button>
             <button
               onClick={() => {
@@ -1973,7 +2114,7 @@ export default function ConverterApp({
               }}
               className={`px-3 py-1 rounded transition-colors cursor-pointer ${editMode === 'preview' ? 'bg-canvas text-primary font-semibold shadow-xs' : 'text-mute hover:text-body'}`}
             >
-              Realism Preview
+              {t.realismPreview}
             </button>
           </div>
         </div>
@@ -1989,13 +2130,13 @@ export default function ConverterApp({
           <div className={`w-full ${isCanvasExpanded ? 'max-w-[700px]' : 'max-w-[480px]'} flex items-center justify-between border-b border-hairline pb-2 mb-4 px-2 font-mono text-xs text-mute uppercase font-bold tracking-wider select-none transition-all duration-200`}>
             <span className="flex items-center gap-1.5 text-primary">
               <span className={`w-2 h-2 rounded-full ${editMode === 'edit' ? 'bg-amber-500' : 'bg-emerald-500'}`}></span>
-              {editMode === 'edit' ? 'Interactive Sheet' : 'Realism Preview'}
+              {editMode === 'edit' ? t.editPaper : t.realismPreview}
             </span>
 
             <div className="flex items-center gap-3">
               {pages.length > 0 && (
                 <span>
-                  Page {previewPageIdx + 1} of {pages.length}
+                  {t.pageOf.replace('{0}', String(previewPageIdx + 1)).replace('{1}', String(pages.length))}
                 </span>
               )}
 
@@ -2003,10 +2144,10 @@ export default function ConverterApp({
               <button
                 onClick={() => setIsCanvasExpanded(!isCanvasExpanded)}
                 className="p-1 rounded hover:bg-canvas text-body hover:text-primary transition-colors cursor-pointer flex items-center gap-1 text-[10px] font-mono"
-                title={isCanvasExpanded ? 'Switch to Standard Width' : 'Expand Sheet Width (Focus Mode)'}
+                title={isCanvasExpanded ? t.standardWidthMode : t.expandFocusMode}
               >
                 {isCanvasExpanded ? <Minimize2 size={12} /> : <Maximize2 size={12} />}
-                <span className="hidden sm:inline">{isCanvasExpanded ? 'Standard' : 'Expand'}</span>
+                <span className="hidden sm:inline">{isCanvasExpanded ? t.standardWidth : t.expandWidth}</span>
               </button>
             </div>
           </div>
@@ -2042,7 +2183,7 @@ export default function ConverterApp({
                       type="text"
                       value={headerLeft}
                       onChange={(e) => setHeaderLeft(e.target.value)}
-                      placeholder="Left Header..."
+                      placeholder={t.leftHeaderPlaceholder}
                       className="w-1/3 bg-transparent border-none outline-none focus:outline-none focus:ring-0 text-left placeholder:text-gray-300 hover:border-dashed hover:border-gray-300 focus:bg-canvas-soft/30 p-1 font-mono text-[11px] pointer-events-auto"
                       style={{
                         fontFamily: `"${fontFamily}", "Architects Daughter", sans-serif`,
@@ -2055,7 +2196,7 @@ export default function ConverterApp({
                       type="text"
                       value={headerCenter}
                       onChange={(e) => setHeaderCenter(e.target.value)}
-                      placeholder="Center Header..."
+                      placeholder={t.centerHeaderPlaceholder}
                       className="w-1/3 bg-transparent border-none outline-none focus:outline-none focus:ring-0 text-center placeholder:text-gray-300 hover:border-dashed hover:border-gray-300 focus:bg-canvas-soft/30 p-1 font-mono text-[11px] pointer-events-auto"
                       style={{
                         fontFamily: `"${fontFamily}", "Architects Daughter", sans-serif`,
@@ -2068,7 +2209,7 @@ export default function ConverterApp({
                       type="text"
                       value={headerRight}
                       onChange={(e) => setHeaderRight(e.target.value)}
-                      placeholder="Right Header..."
+                      placeholder={t.rightHeaderPlaceholder}
                       className="w-1/3 bg-transparent border-none outline-none focus:outline-none focus:ring-0 text-right placeholder:text-gray-300 hover:border-dashed hover:border-gray-300 focus:bg-canvas-soft/30 p-1 font-mono text-[11px] pointer-events-auto"
                       style={{
                         fontFamily: `"${fontFamily}", "Architects Daughter", sans-serif`,
@@ -2294,7 +2435,7 @@ export default function ConverterApp({
                 {rendering && pages.length === 0 ? (
                   <div className="absolute inset-0 bg-white/95 flex flex-col items-center justify-center space-y-3">
                     <RefreshCw size={24} className="animate-spin text-mute" />
-                    <span className="text-[10px] text-mute font-mono tracking-widest uppercase">RENDERING REALISM ENGINE...</span>
+                    <span className="text-[10px] text-mute font-mono tracking-widest uppercase">{t.renderingRealismEngine}</span>
                   </div>
                 ) : error ? (
                   <div className="absolute inset-0 bg-white flex flex-col items-center justify-center p-6 text-center text-xs text-red-500 font-mono">
@@ -2328,7 +2469,7 @@ export default function ConverterApp({
                               width: `${el.width}%`,
                               height: `${el.height}%`,
                               border: selectedElementId === el.id ? '1.5px dashed #0070f3' : '1px dashed transparent',
-                              backgroundColor: el.type === 'image' ? 'transparent' : (paperStyle === 'legal' ? '#fdfbbe' : '#ffffff')
+                              backgroundColor: 'transparent'
                             }}
                             className="group hover:border-hairline-strong pointer-events-auto"
                           >
@@ -2384,7 +2525,7 @@ export default function ConverterApp({
                   </div>
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center text-mute font-mono text-xs">
-                    <span>Click "Generate Image" to render the realism effects.</span>
+                    <span>{t.clickGeneratePrompt}</span>
                   </div>
                 )}
               </div>
@@ -2405,7 +2546,7 @@ export default function ConverterApp({
                 className="btn-primary w-full py-2.5 rounded-full font-mono text-xs font-bold uppercase tracking-wider cursor-pointer shadow flex items-center justify-center gap-1.5"
               >
                 <Sparkles size={13} />
-                <span>Generate Realistic Image</span>
+                <span>{t.generateRealisticImage}</span>
               </button>
             </div>
 
@@ -2419,10 +2560,10 @@ export default function ConverterApp({
                   title="Previous Page"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
-                  <span>Prev</span>
+                  <span>{t.prevPage}</span>
                 </button>
                 <span className="text-body font-medium select-none">
-                  Page {previewPageIdx + 1} of {pages.length}
+                  {t.pageOf.replace('{0}', String(previewPageIdx + 1)).replace('{1}', String(pages.length))}
                 </span>
                 <button
                   disabled={previewPageIdx >= pages.length - 1}
@@ -2430,7 +2571,7 @@ export default function ConverterApp({
                   className="font-semibold disabled:opacity-30 cursor-pointer text-primary inline-flex items-center gap-1"
                   title="Next Page"
                 >
-                  <span>Next</span>
+                  <span>{t.nextPage}</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -2447,25 +2588,25 @@ export default function ConverterApp({
               onClick={() => setActivePanel('fonts')}
               className={`py-1.5 rounded transition-all cursor-pointer ${activePanel === 'fonts' ? 'bg-canvas text-primary font-semibold shadow-sm' : 'text-mute hover:text-body'}`}
             >
-              Layout
+              {t.tabLayout}
             </button>
             <button
               onClick={() => setActivePanel('realism')}
               className={`py-1.5 rounded transition-all cursor-pointer ${activePanel === 'realism' ? 'bg-canvas text-primary font-semibold shadow-sm' : 'text-mute hover:text-body'}`}
             >
-              Realism
+              {t.tabRealism}
             </button>
             <button
               onClick={() => setActivePanel('header')}
               className={`py-1.5 rounded transition-all cursor-pointer ${activePanel === 'header' ? 'bg-canvas text-primary font-semibold shadow-sm' : 'text-mute hover:text-body'}`}
             >
-              Headers
+              {t.tabHeaders}
             </button>
             <button
               onClick={() => setActivePanel('paper')}
               className={`py-1.5 rounded transition-all cursor-pointer ${activePanel === 'paper' ? 'bg-canvas text-primary font-semibold shadow-sm' : 'text-mute hover:text-body'}`}
             >
-              Presets
+              {t.tabPresets}
             </button>
           </div>
 
@@ -2475,12 +2616,12 @@ export default function ConverterApp({
             {/* Panel: Layout & Margins */}
             {activePanel === 'fonts' && (
               <div className="space-y-4">
-                <h3 className="font-mono font-bold uppercase text-primary border-b border-hairline pb-1 text-[10px]">Spacing Options</h3>
+                <h3 className="font-mono font-bold uppercase text-primary border-b border-hairline pb-1 text-[10px]">{t.spacingOptions}</h3>
 
                 <div className="grid grid-cols-2 gap-3 font-mono">
                   <div>
                     <div className="flex justify-between">
-                      <span>Word Spacing</span>
+                      <span>{t.wordSpacing}</span>
                       <span>{wordSpacing}px</span>
                     </div>
                     <input
@@ -2494,7 +2635,7 @@ export default function ConverterApp({
                   </div>
                   <div>
                     <div className="flex justify-between">
-                      <span>Letter Spacing</span>
+                      <span>{t.letterSpacing}</span>
                       <span>{letterSpacing}px</span>
                     </div>
                     <input
@@ -2510,7 +2651,7 @@ export default function ConverterApp({
 
                 <div className="space-y-2 font-mono">
                   <div className="flex justify-between">
-                    <span>Line Height</span>
+                    <span>{t.lineHeight}</span>
                     <span>{lineHeight}x</span>
                   </div>
                   <input
@@ -2526,7 +2667,7 @@ export default function ConverterApp({
 
                 <div className="space-y-2 font-mono">
                   <div className="flex justify-between">
-                    <span>Rule Grid Line size</span>
+                    <span>{t.ruleGridSize}</span>
                     <span>{gridSize}px</span>
                   </div>
                   <input
@@ -2541,7 +2682,7 @@ export default function ConverterApp({
 
                 <div className="space-y-2 font-mono">
                   <div className="flex justify-between">
-                    <span>Vertical Position</span>
+                    <span>{t.verticalPosition}</span>
                     <span>{baselineOffset}px</span>
                   </div>
                   <input
@@ -2556,7 +2697,7 @@ export default function ConverterApp({
                 </div>
 
                 <div className="space-y-2 font-mono">
-                  <span>Text Alignment</span>
+                  <span>{t.textAlignment}</span>
                   <div className="grid grid-cols-3 gap-1 bg-canvas-soft-2 p-0.5 rounded text-[10px] mt-1">
                     {['left', 'center', 'right'].map(align => (
                       <button
@@ -2571,8 +2712,8 @@ export default function ConverterApp({
                 </div>
 
                 <div className="border-t border-hairline pt-3 space-y-2 font-mono">
-                  <span className="block font-bold text-primary text-[10px] uppercase">Upload Custom Font</span>
-                  <p className="text-[10px] text-mute leading-normal">Upload a handwriting font file (.ttf, .otf, .woff, .woff2) to type directly in your own style.</p>
+                  <span className="block font-bold text-primary text-[10px] uppercase">{t.customFontUploadTitle}</span>
+                  <p className="text-[10px] text-mute leading-normal">{t.customFontUploadDesc}</p>
                   <input
                     type="file"
                     accept=".ttf,.otf,.woff,.woff2"
@@ -2581,7 +2722,7 @@ export default function ConverterApp({
                   />
                   {customFonts.length > 0 && (
                     <div className="space-y-1.5 mt-2">
-                      <span className="block text-[9px] uppercase text-mute">Uploaded Custom Fonts:</span>
+                      <span className="block text-[9px] uppercase text-mute">{t.uploadedCustomFonts}</span>
                       <div className="flex flex-wrap gap-1">
                         {customFonts.map(cf => (
                           <div key={cf.name} className="flex items-center bg-canvas-soft-2 text-[9px] px-2 py-0.5 rounded">
@@ -2594,7 +2735,7 @@ export default function ConverterApp({
                                 }
                               }}
                               className="text-red-500 hover:text-red-700 ml-1.5 font-bold cursor-pointer p-0.5 rounded hover:bg-canvas"
-                              title="Delete Custom Font"
+                              title={t.deleteCustomFont}
                             >
                               <X size={12} />
                             </button>
@@ -2610,12 +2751,12 @@ export default function ConverterApp({
             {/* Panel: Realism Parameters */}
             {activePanel === 'realism' && (
               <div className="space-y-4">
-                <h3 className="font-mono font-bold uppercase text-primary border-b border-hairline pb-1 text-[10px]">Realism Jitters</h3>
+                <h3 className="font-mono font-bold uppercase text-primary border-b border-hairline pb-1 text-[10px]">{t.realismJitters}</h3>
 
                 <div className="space-y-3 font-mono">
                   <div>
                     <div className="flex justify-between">
-                      <span>Overall Messiness</span>
+                      <span>{t.overallMessiness}</span>
                       <span>{messiness}x</span>
                     </div>
                     <input
@@ -2630,7 +2771,7 @@ export default function ConverterApp({
                   </div>
                   <div>
                     <div className="flex justify-between">
-                      <span>Baseline Slant/Drift</span>
+                      <span>{t.baselineDrift}</span>
                       <span>{baselineDrift}px</span>
                     </div>
                     <input
@@ -2645,7 +2786,7 @@ export default function ConverterApp({
                   </div>
                   <div>
                     <div className="flex justify-between">
-                      <span>Character Jitter</span>
+                      <span>{t.characterJitter}</span>
                       <span>{vJitter}px</span>
                     </div>
                     <input
@@ -2663,7 +2804,7 @@ export default function ConverterApp({
                   </div>
                   <div>
                     <div className="flex justify-between">
-                      <span>Letter Rotation (deg)</span>
+                      <span>{t.letterRotation}</span>
                       <span>{rotation}°</span>
                     </div>
                     <input
@@ -2679,20 +2820,24 @@ export default function ConverterApp({
                 </div>
 
                 <div className="border-t border-hairline pt-3 space-y-3">
-                  <span className="font-mono font-bold uppercase text-[9px] text-mute">Textures & Pen Presets</span>
+                  <span className="font-mono font-bold uppercase text-[9px] text-mute">{t.texturesPenPresets}</span>
                   <div className="grid grid-cols-3 gap-1 font-mono text-[10px]">
-                    {['ballpoint', 'fountain', 'pencil'].map(type => (
+                    {[
+                      { type: 'ballpoint', label: t.ballpointPen },
+                      { type: 'fountain', label: t.fountainPen },
+                      { type: 'pencil', label: t.pencilGraphite }
+                    ].map(({ type, label }) => (
                       <button
                         key={type}
                         onClick={() => setInkType(type)}
                         className={`py-1 rounded capitalize border border-hairline cursor-pointer ${inkType === type ? 'bg-primary text-on-primary border-primary font-semibold' : 'bg-canvas hover:bg-canvas-soft text-body'}`}
                       >
-                        {type}
+                        {label}
                       </button>
                     ))}
                   </div>
                   <div className="flex items-center justify-between font-mono mt-2">
-                    <span>Smudge overlay</span>
+                    <span>{t.smudgeOverlay}</span>
                     <input
                       type="checkbox"
                       checked={smudge}
@@ -2701,12 +2846,12 @@ export default function ConverterApp({
                     />
                   </div>
                   <div className="flex items-center justify-between font-mono">
-                    <span>Consistency Seed</span>
+                    <span>{t.consistencySeed}</span>
                     <button
                       onClick={() => setSeed(Math.floor(Math.random() * 100000))}
                       className="text-[10px] font-mono hover:underline text-link font-semibold cursor-pointer"
                     >
-                      {seed} (Regen)
+                      {seed} ({t.regenSeed})
                     </button>
                   </div>
                 </div>
@@ -2716,12 +2861,12 @@ export default function ConverterApp({
             {/* Panel: Margins, Headers & Footers */}
             {activePanel === 'header' && (
               <div className="space-y-4">
-                <h3 className="font-mono font-bold uppercase text-primary border-b border-hairline pb-1 text-[10px]">Margins & Header Settings</h3>
+                <h3 className="font-mono font-bold uppercase text-primary border-b border-hairline pb-1 text-[10px]">{t.marginsAndHeaderSettings}</h3>
 
                 {isAssignmentMode && (
                   <div className="space-y-3 border-b border-hairline pb-3">
                     <div className="flex items-center justify-between">
-                      <span className="block font-bold text-primary text-[10px] uppercase">Assignment Cover Header</span>
+                      <span className="block font-bold text-primary text-[10px] uppercase">{t.assignmentCoverHeader}</span>
                       <input
                         type="checkbox"
                         checked={isAssignmentHeaderEnabled}
@@ -2755,8 +2900,8 @@ export default function ConverterApp({
                                   }}
                                   className="bg-canvas border border-hairline rounded text-[9px] py-0.5 px-1 cursor-pointer outline-none text-body"
                                 >
-                                  <option value="left">Left Col</option>
-                                  <option value="right">Right Col</option>
+                                  <option value="left">{t.left}</option>
+                                  <option value="right">{t.right}</option>
                                 </select>
                                 <button
                                   onClick={() => {
@@ -2792,7 +2937,7 @@ export default function ConverterApp({
                           }}
                           className="btn-secondary h-7 text-[10px] w-full cursor-pointer flex items-center justify-center font-bold"
                         >
-                          + Add Custom Field
+                          {t.addCustomField}
                         </button>
                       </div>
                     )}
@@ -2801,7 +2946,7 @@ export default function ConverterApp({
 
                 <div className="grid grid-cols-2 gap-2.5 font-mono text-[10px]">
                   <div>
-                    <span>Top Margin (px)</span>
+                    <span>{t.marginTop}</span>
                     <input
                       type="number"
                       value={margins.top}
@@ -2810,7 +2955,7 @@ export default function ConverterApp({
                     />
                   </div>
                   <div>
-                    <span>Bottom Margin (px)</span>
+                    <span>{t.marginBottom}</span>
                     <input
                       type="number"
                       value={margins.bottom}
@@ -2819,7 +2964,7 @@ export default function ConverterApp({
                     />
                   </div>
                   <div>
-                    <span>Left Margin (px)</span>
+                    <span>{t.marginLeft}</span>
                     <input
                       type="number"
                       value={margins.left}
@@ -2828,7 +2973,7 @@ export default function ConverterApp({
                     />
                   </div>
                   <div>
-                    <span>Right Margin (px)</span>
+                    <span>{t.marginRight}</span>
                     <input
                       type="number"
                       value={margins.right}
@@ -2840,7 +2985,7 @@ export default function ConverterApp({
 
                 <div className="space-y-1.5 font-mono text-[10px] border-t border-hairline pt-3">
                   <div className="flex justify-between font-bold text-primary uppercase">
-                    <span>Left Margin Padding</span>
+                    <span>{t.leftMarginPadding}</span>
                     <span>{lineMarginPadding}px</span>
                   </div>
                   <input
@@ -2851,14 +2996,14 @@ export default function ConverterApp({
                     onChange={(e) => setLineMarginPadding(parseInt(e.target.value) || 0)}
                     className="w-full accent-primary bg-hairline h-1 rounded-lg cursor-pointer"
                   />
-                  <span className="text-[9px] text-mute">Adjust spacing between vertical red margin line and text start.</span>
+                  <span className="text-[9px] text-mute">{t.leftMarginPaddingDesc}</span>
                 </div>
 
                 <div className="space-y-3 border-t border-hairline pt-3 font-mono">
-                  <span className="block font-bold text-primary text-[10px] uppercase">Page Header</span>
+                  <span className="block font-bold text-primary text-[10px] uppercase">{t.pageHeader}</span>
                   <div className="grid grid-cols-3 gap-2">
                     <div>
-                      <span className="text-[9px] text-mute">Left</span>
+                      <span className="text-[9px] text-mute">{t.left}</span>
                       <input
                         type="text"
                         value={headerLeft}
@@ -2868,7 +3013,7 @@ export default function ConverterApp({
                       />
                     </div>
                     <div>
-                      <span className="text-[9px] text-mute">Center</span>
+                      <span className="text-[9px] text-mute">{t.center}</span>
                       <input
                         type="text"
                         value={headerCenter}
@@ -2878,7 +3023,7 @@ export default function ConverterApp({
                       />
                     </div>
                     <div>
-                      <span className="text-[9px] text-mute">Right</span>
+                      <span className="text-[9px] text-mute">{t.right}</span>
                       <input
                         type="text"
                         value={headerRight}
@@ -2890,7 +3035,7 @@ export default function ConverterApp({
                   </div>
 
                   <div className="flex items-center justify-between mt-1 text-[10px]">
-                    <span className="text-mute">Same Header on All Pages</span>
+                    <span className="text-mute">{t.sameHeaderAllPages}</span>
                     <input
                       type="checkbox"
                       checked={sameHeaderAllPages}
@@ -2899,10 +3044,10 @@ export default function ConverterApp({
                     />
                   </div>
 
-                  <span className="block font-bold text-primary text-[10px] uppercase pt-2 border-t border-hairline/50">Page Footer</span>
+                  <span className="block font-bold text-primary text-[10px] uppercase pt-2 border-t border-hairline/50">{t.pageFooter}</span>
                   <div className="grid grid-cols-3 gap-2">
                     <div>
-                      <span className="text-[9px] text-mute">Left</span>
+                      <span className="text-[9px] text-mute">{t.left}</span>
                       <input
                         type="text"
                         value={footerLeft}
@@ -2912,7 +3057,7 @@ export default function ConverterApp({
                       />
                     </div>
                     <div>
-                      <span className="text-[9px] text-mute">Center</span>
+                      <span className="text-[9px] text-mute">{t.center}</span>
                       <input
                         type="text"
                         value={footerCenter}
@@ -2922,7 +3067,7 @@ export default function ConverterApp({
                       />
                     </div>
                     <div>
-                      <span className="text-[9px] text-mute">Right</span>
+                      <span className="text-[9px] text-mute">{t.right}</span>
                       <input
                         type="text"
                         value={footerRight}
@@ -2939,7 +3084,7 @@ export default function ConverterApp({
             {/* Panel: Presets & Layout loading */}
             {activePanel === 'paper' && (
               <div className="space-y-4">
-                <h3 className="font-mono font-bold uppercase text-primary border-b border-hairline pb-1 text-[10px]">Presets & Page Backgrounds</h3>
+                <h3 className="font-mono font-bold uppercase text-primary border-b border-hairline pb-1 text-[10px]">{t.presetsAndPageBackgrounds}</h3>
 
                 {paperStyle === 'custom' && (
                   <div className="border border-dashed border-hairline rounded-lg p-3 bg-canvas-soft-2/50 text-center space-y-2">
@@ -2950,7 +3095,7 @@ export default function ConverterApp({
                           onClick={() => { setCustomBgBitmap(null); if (customBgUrl) URL.revokeObjectURL(customBgUrl); setCustomBgUrl(''); setPaperStyle('plain'); }}
                           className="text-[10px] font-mono text-red-500 hover:underline flex items-center justify-center mx-auto"
                         >
-                          Clear Image Background
+                          {t.clearBgImage}
                         </button>
                       </div>
                     ) : (
@@ -2967,7 +3112,7 @@ export default function ConverterApp({
                 )}
                 {paperStyle !== 'custom' && (
                   <div className="border border-hairline p-3 rounded bg-canvas-soft font-mono text-[10px]">
-                    <span>Upload custom ruled paper scan/photo:</span>
+                    <span>{t.uploadCustomRuledScan}</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -2978,7 +3123,7 @@ export default function ConverterApp({
                 )}
 
                 <div className="border-t border-hairline pt-3 space-y-2 font-mono">
-                  <span className="block font-bold text-primary text-[10px] uppercase">Load Preset Styles</span>
+                  <span className="block font-bold text-primary text-[10px] uppercase">{t.loadPresetStyles}</span>
                   <div className="flex flex-wrap gap-1 max-h-[85px] overflow-y-auto">
                     {Object.keys(presets).map(name => (
                       <div key={name} className="group flex items-center bg-canvas-soft-2 text-[9px] font-mono px-2 py-0.5 rounded">
@@ -2992,7 +3137,7 @@ export default function ConverterApp({
                           <button
                             onClick={() => deletePreset(name)}
                             className="text-red-500 hover:text-red-700 ml-1 font-bold cursor-pointer p-0.5 rounded hover:bg-canvas"
-                            title="Delete Preset"
+                            title={t.deletePreset}
                           >
                             <X size={11} />
                           </button>
@@ -3005,14 +3150,14 @@ export default function ConverterApp({
                       type="text"
                       value={newPresetName}
                       onChange={(e) => setNewPresetName(e.target.value)}
-                      placeholder="Preset name..."
+                      placeholder={t.presetNamePlaceholder}
                       className="input-field h-7 text-xs bg-canvas"
                     />
                     <button
                       onClick={savePreset}
                       disabled={!newPresetName.trim()}
                       className="p-1 border border-hairline bg-canvas hover:bg-canvas-soft text-body rounded disabled:opacity-40 cursor-pointer flex items-center justify-center shrink-0 w-7 h-7"
-                      title="Save current layout config"
+                      title={t.saveLayoutTooltip}
                     >
                       <Save size={12} />
                     </button>
@@ -3027,31 +3172,31 @@ export default function ConverterApp({
           <div className="border-t border-hairline pt-4 space-y-3 mt-4">
             <h4 className="text-[10px] font-mono font-bold uppercase text-primary flex items-center">
               <Download size={12} className="mr-1.5" />
-              <span>Export document options</span>
+              <span>{t.exportDocOptions}</span>
             </h4>
             <div className="grid grid-cols-2 gap-2 text-[10px] font-mono">
               <div>
-                <span>DPI Quality</span>
+                <span>{t.dpiQuality}</span>
                 <select
                   value={exportDpi}
                   onChange={(e) => setExportDpi(e.target.value)}
                   className="input-field h-7 text-xs bg-canvas mt-1 outline-none"
                 >
-                  <option value="1.0">Screen (1x)</option>
-                  <option value="2.0">Medium (2x)</option>
-                  <option value="3.0">Print 300DPI (3x)</option>
+                  <option value="1.0">{t.dpiScreen}</option>
+                  <option value="2.0">{t.dpiMedium}</option>
+                  <option value="3.0">{t.dpiPrint}</option>
                 </select>
               </div>
               <div>
-                <span>PDF Format</span>
+                <span>{t.exportPaperSize}</span>
                 <select
                   value={exportPaper}
                   onChange={(e) => setExportPaper(e.target.value as any)}
                   className="input-field h-7 text-xs bg-canvas mt-1 outline-none"
                 >
-                  <option value="a4">A4 Page</option>
-                  <option value="letter">Letter</option>
-                  <option value="legal">Legal</option>
+                  <option value="a4">{t.pageA4}</option>
+                  <option value="letter">{t.pageLetter}</option>
+                  <option value="legal">{t.pageLegal}</option>
                 </select>
               </div>
             </div>
@@ -3062,14 +3207,14 @@ export default function ConverterApp({
                 onClick={handleDownloadImages}
                 className="btn-secondary text-[11px] w-full py-1.5 cursor-pointer font-mono font-bold disabled:opacity-30 flex items-center justify-center"
               >
-                ZIP (PNGs)
+                {t.zipPngs}
               </button>
               <button
                 disabled={pagesBuffers.length === 0}
                 onClick={handleDownloadPdf}
                 className="btn-primary text-[11px] w-full py-1.5 cursor-pointer font-mono font-bold disabled:opacity-30 flex items-center justify-center"
               >
-                PDF Document
+                {t.pdfDoc}
               </button>
             </div>
           </div>
@@ -3085,12 +3230,12 @@ export default function ConverterApp({
             <div className="flex items-center justify-between border-b border-hairline pb-2">
               <h3 className="font-mono font-bold text-primary text-xs uppercase flex items-center gap-1.5">
                 <Sigma size={14} />
-                <span>LaTeX Math Formula</span>
+                <span>{t.latexModalTitle}</span>
               </h3>
               <button
                 onClick={() => setIsFormulaModalOpen(false)}
                 className="text-mute hover:text-primary p-1 rounded-full hover:bg-canvas-soft transition-colors cursor-pointer"
-                title="Close"
+                title={t.close}
               >
                 <X size={14} />
               </button>
@@ -3098,7 +3243,7 @@ export default function ConverterApp({
             
             <div className="space-y-3 font-mono text-xs text-body">
               <div className="space-y-1">
-                <span>Enter LaTeX Code:</span>
+                <span>{t.latexCodeLabel}</span>
                 <textarea
                   value={latexInput}
                   onChange={(e) => setLatexInput(e.target.value)}
@@ -3108,7 +3253,7 @@ export default function ConverterApp({
               </div>
 
               <div className="space-y-1">
-                <span>Live Rendering Preview:</span>
+                <span>{t.livePreviewLabel}</span>
                 <div 
                   ref={formulaPreviewRef}
                   className="border border-hairline bg-canvas-soft rounded p-3 min-h-[60px] flex items-center justify-center overflow-x-auto text-primary"
@@ -3117,14 +3262,16 @@ export default function ConverterApp({
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-hairline">
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-hairline">
               <button
+                type="button"
                 onClick={() => setIsFormulaModalOpen(false)}
                 className="btn-secondary py-1 text-xs px-3 h-8 cursor-pointer font-bold font-mono"
               >
-                Cancel
+                {t.cancel}
               </button>
               <button
+                type="button"
                 onClick={() => {
                   if (!latexInput.trim()) {
                     showToast('Please enter a LaTeX expression', true);
@@ -3134,9 +3281,38 @@ export default function ConverterApp({
                   setIsFormulaModalOpen(false);
                   showToast('Formula inserted as editable text.');
                 }}
+                className="btn-secondary py-1 text-xs px-2.5 h-8 cursor-pointer font-medium font-mono text-[11px]"
+                title="Insert as inline text into the editor"
+              >
+                {t.insertAsText}
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!latexInput.trim()) {
+                    showToast('Please enter a LaTeX expression', true);
+                    return;
+                  }
+                  setIsFormulaModalOpen(false);
+                  showToast('Rendering math formula...');
+                  const dataUrl = await renderLatexToDataUrl(latexInput, inkColor);
+                  const newEl: CanvasElement = {
+                    id: String(Date.now()),
+                    type: 'formula',
+                    pageIndex: previewPageIdx,
+                    x: 20,
+                    y: 35,
+                    width: 45,
+                    height: 18,
+                    latexSrc: latexInput,
+                    dataUrl: dataUrl || undefined
+                  };
+                  setCanvasElements(prev => [...prev, newEl]);
+                  showToast('Math formula inserted on sheet!');
+                }}
                 className="btn-primary py-1 text-xs px-3 h-8 cursor-pointer font-bold font-mono"
               >
-                Insert Formula
+                {t.insertOnSheet}
               </button>
             </div>
           </div>
@@ -3150,12 +3326,12 @@ export default function ConverterApp({
             <div className="flex items-center justify-between border-b border-hairline pb-2">
               <h3 className="font-mono font-bold text-primary text-xs uppercase flex items-center gap-1.5">
                 <Table2 size={14} />
-                <span>Hand-Drawn Grid Table</span>
+                <span>{t.tableModalTitle}</span>
               </h3>
               <button
                 onClick={() => setIsTableModalOpen(false)}
                 className="text-mute hover:text-primary p-1 rounded-full hover:bg-canvas-soft transition-colors cursor-pointer"
-                title="Close"
+                title={t.close}
               >
                 <X size={14} />
               </button>
@@ -3164,7 +3340,7 @@ export default function ConverterApp({
             <div className="space-y-3 font-mono text-xs text-body">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <span>Rows:</span>
+                  <span>{t.tableRows}</span>
                   <input
                     type="number"
                     min="1"
@@ -3184,7 +3360,7 @@ export default function ConverterApp({
                   />
                 </div>
                 <div>
-                  <span>Columns:</span>
+                  <span>{t.tableCols}</span>
                   <input
                     type="number"
                     min="1"
@@ -3206,7 +3382,7 @@ export default function ConverterApp({
               </div>
 
               <div className="space-y-1">
-                <span>Edit Cell Content:</span>
+                <span>{t.cellContentLabel}</span>
                 <div className="max-h-[140px] overflow-y-auto border border-hairline rounded p-2 space-y-1 bg-canvas-soft-2/50">
                   {tableCells.map((row, rIdx) => (
                     <div key={rIdx} className="flex gap-1">
@@ -3231,7 +3407,7 @@ export default function ConverterApp({
               </div>
 
               <div className="space-y-1">
-                <span>Live Rendering Preview:</span>
+                <span>{t.livePreviewLabel}</span>
                 <div className="border border-hairline bg-canvas-soft rounded p-3 min-h-[100px] flex items-center justify-center overflow-auto bg-white">
                   {tablePreviewUrl ? (
                     <img 
@@ -3251,7 +3427,7 @@ export default function ConverterApp({
                 onClick={() => setIsTableModalOpen(false)}
                 className="btn-secondary py-1 text-xs px-3 h-8 cursor-pointer font-bold font-mono"
               >
-                Cancel
+                {t.cancel}
               </button>
               <button
                 onClick={async () => {
@@ -3275,7 +3451,7 @@ export default function ConverterApp({
                 }}
                 className="btn-primary py-1 text-xs px-3 h-8 cursor-pointer font-bold font-mono"
               >
-                Insert Table
+                {t.insertTable}
               </button>
             </div>
           </div>

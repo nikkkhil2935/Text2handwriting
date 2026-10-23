@@ -726,10 +726,7 @@ self.onmessage = async function(e) {
         const elY = (el.y / 100) * h;
         const elW = (el.width / 100) * w;
         const elH = (el.height / 100) * h;
-        if (el.type !== 'image') {
-          ctx.fillStyle = paperStyle === 'legal' ? '#fdfbbe' : '#ffffff';
-          ctx.fillRect(elX, elY, elW, elH);
-        }
+        // Tables, formulas and images render transparently over paper guidelines
         ctx.drawImage(el.bitmap, elX, elY, elW, elH);
         ctx.restore();
       }

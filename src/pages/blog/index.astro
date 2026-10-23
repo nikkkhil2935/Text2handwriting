@@ -2,11 +2,14 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { BLOG_POSTS } from '../../lib/blog-data';
 import AdSlot from '../../components/common/AdSlot.astro';
+import RelatedTools from '../../components/common/RelatedTools.astro';
+
+const categories = ['All', 'Guides', 'Tutorials', 'Design', 'Research'];
 ---
 
 <BaseLayout
   title="Handwriting Blog & Guides - Text to Handwriting"
-  description="Read articles and tutorials on automating school assignments, choosing handwriting fonts, setting up realistic jitter engines, and printing high-res notes."
+  description="Read 20+ in-depth articles and tutorials on automating school assignments, choosing handwriting fonts, setting up realistic jitter engines, and printing high-res notes."
   activeTab="blog"
   showHeroGradient={true}
 >
@@ -14,15 +17,52 @@ import AdSlot from '../../components/common/AdSlot.astro';
     <!-- Ad Slot: Below header -->
     <AdSlot slotId="header-leaderboard" />
 
-    <div class="border-b border-hairline pb-4">
-      <h1 class="text-3xl font-bold tracking-tight text-primary uppercase font-mono">Writing Guides & Blog</h1>
-      <p class="text-xs text-mute font-mono mt-1">Tutorials, ideas, and automation strategies from the Text to Handwriting team.</p>
+    <div class="border-b border-hairline pb-4 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <h1 class="text-3xl font-bold tracking-tight text-primary uppercase font-mono">Writing Guides & Masterclasses</h1>
+        <p class="text-xs text-mute font-mono mt-1">20+ tutorials, typography insights, and assignment automation strategies.</p>
+      </div>
+      <div class="text-[11px] font-mono text-mute bg-canvas-soft-2 px-3 py-1.5 rounded border border-hairline">
+        <span class="text-primary font-bold">{BLOG_POSTS.length}</span> Articles Published
+      </div>
+    </div>
+
+    <!-- Filter & Search Controls -->
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+      <div class="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0" id="category-tabs">
+        {categories.map((cat, idx) => (
+          <button
+            type="button"
+            data-category={cat}
+            class={`px-3 py-1 text-xs font-mono rounded cursor-pointer transition-colors ${
+              idx === 0 
+                ? 'bg-primary text-canvas font-semibold active-tab' 
+                : 'border border-hairline text-mute hover:text-primary hover:border-hairline-strong'
+            }`}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+      <div class="w-full sm:w-64">
+        <input
+          type="text"
+          id="search-input"
+          placeholder="Filter articles..."
+          class="w-full px-3 py-1.5 text-xs font-mono bg-canvas border border-hairline rounded focus:outline-none focus:border-link text-primary placeholder:text-mute"
+        />
+      </div>
     </div>
 
     <!-- Blog Posts Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2" id="posts-grid">
       {BLOG_POSTS.map(post => (
-        <article class="border border-hairline bg-canvas rounded-lg p-6 flex flex-col gap-4 shadow-sm hover:shadow-md hover:border-hairline-strong transition-all relative group">
+        <article 
+          class="border border-hairline bg-canvas rounded-lg p-6 flex flex-col gap-4 shadow-sm hover:shadow-md hover:border-hairline-strong transition-all relative group post-card"
+          data-category={post.category}
+          data-title={post.title.toLowerCase()}
+          data-desc={post.description.toLowerCase()}
+        >
           <div class="flex items-center space-x-2 text-[10px] font-mono text-mute">
             <span>{post.date}</span>
             <span>|</span>
@@ -42,13 +82,72 @@ import AdSlot from '../../components/common/AdSlot.astro';
             class="text-[10px] font-mono text-link hover:underline font-semibold flex items-center space-x-1 justify-end mt-2"
           >
             <span>READ ARTICLE</span>
-            <span>Open</span>
+            <span>&rarr;</span>
           </a>
         </article>
       ))}
     </div>
 
+    <div id="no-results" class="hidden text-center py-12 border border-dashed border-hairline rounded-lg">
+      <p class="font-mono text-xs text-mute">No articles matched your filter criteria.</p>
+    </div>
+
+    <!-- Internal Tool Showcase -->
+    <RelatedTools current="/blog" heading="Featured Handwriting Tools" />
+
     <!-- Ad Slot: Above footer -->
     <AdSlot slotId="footer-leaderboard" />
   </div>
+
+  <script is:inline>
+    (function() {
+      const tabs = document.querySelectorAll('#category-tabs button');
+      const searchInput = document.getElementById('search-input');
+      const posts = document.querySelectorAll('.post-card');
+      const noResults = document.getElementById('no-results');
+      let currentCategory = 'All';
+      let currentSearch = '';
+
+      function filterPosts() {
+        let visibleCount = 0;
+        posts.forEach(post => {
+          const cat = post.getAttribute('data-category');
+          const title = post.getAttribute('data-title');
+          const desc = post.getAttribute('data-desc');
+
+          const matchesCat = currentCategory === 'All' || cat === currentCategory;
+          const matchesSearch = !currentSearch || title.includes(currentSearch) || desc.includes(currentSearch);
+
+          if (matchesCat && matchesSearch) {
+            post.style.display = '';
+            visibleCount++;
+          } else {
+            post.style.display = 'none';
+          }
+        });
+
+        if (noResults) {
+          noResults.classList.toggle('hidden', visibleCount > 0);
+        }
+      }
+
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => {
+            t.className = 'px-3 py-1 text-xs font-mono rounded cursor-pointer transition-colors border border-hairline text-mute hover:text-primary hover:border-hairline-strong';
+          });
+          tab.className = 'px-3 py-1 text-xs font-mono rounded cursor-pointer transition-colors bg-primary text-canvas font-semibold active-tab';
+          currentCategory = tab.getAttribute('data-category') || 'All';
+          filterPosts();
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          currentSearch = e.target.value.toLowerCase().trim();
+          filterPosts();
+        });
+      }
+    })();
+  </script>
 </BaseLayout>

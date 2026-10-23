@@ -137,7 +137,7 @@ function verifyHtmlFile(filePath) {
   }
 
   // 4. Verify Heading Hierarchy (At least one H1, warn if multiple)
-  const h1Matches = content.match(/<h1[^>]*>.*?<\/h1>/gi) || [];
+  const h1Matches = content.match(/<h1[^>]*>[\s\S]*?<\/h1>/gi) || [];
   if (h1Matches.length === 0) {
     logWarning('Missing `<h1>` main heading.');
   } else if (h1Matches.length > 1) {

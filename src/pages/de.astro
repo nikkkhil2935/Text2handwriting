@@ -1,0 +1,431 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ConverterApp from '../components/converter/ConverterApp';
+import AdSlot from '../components/common/AdSlot.astro';
+import RelatedTools from '../components/common/RelatedTools.astro';
+
+const deFaqs = [
+  {
+    q: 'Wie funktioniert der Text-in-Handschrift-Konverter?',
+    a: 'Unser Tool läuft vollständig lokal in Ihrem Webbrowser mittels HTML5 Canvas und Web Workers. Es berechnet mikroskopische Abweichungen in Neigung, Zeilenhöhe und Tintendichte für jeden einzelnen Buchstaben, um menschliche Handschrift naturgetreu zu imitieren.'
+  },
+  {
+    q: 'Sind mathematische Formeln und Tabellen transparent?',
+    a: 'Ja. Formeln aus LaTeX (über KaTeX) und handgezeichnete Tabellen besitzen einen 100 % transparenten Hintergrund. Die Linien oder Karos Ihres Hefts bleiben darunter nahtlos sichtbar.'
+  },
+  {
+    q: 'Kann ich direkt auf echte linierte oder karierte Blätter drucken?',
+    a: 'Ja. Schalten Sie im Export-Bereich einfach die Hilfslinien aus und passen Sie den Zeilenabstand an Ihr reales Schulheft oder Ihren Collegeblock an. Legen Sie dann die echten Blätter in den Drucker ein.'
+  },
+  {
+    q: 'Werden meine Texte oder Hausaufgaben auf Server hochgeladen?',
+    a: 'Nein, zu keinem Zeitpunkt. Die gesamte Verarbeitung geschieht privat auf Ihrem Gerät. Keine Texte, Formeln oder hochgeladenen Schriften verlassen Ihren Browser.'
+  },
+  {
+    q: 'Welche Auflösung eignet sich am besten zum Ausdrucken?',
+    a: 'Wählen Sie stets 300 DPI (3x Druckqualität). Dadurch erhalten die Schriftzüge gestochen scharfe Ränder ohne Verpixelung, die auf Papier wie echte Tinte wirken.'
+  }
+];
+
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  'name': 'Text in Handschrift Konverter (Deutsch)',
+  'operatingSystem': 'Any (Web Browser)',
+  'applicationCategory': 'BrowserApplication',
+  'inLanguage': 'de',
+  'offers': {
+    '@type': 'Offer',
+    'price': '0',
+    'priceCurrency': 'EUR',
+    'availability': 'https://schema.org/InStock'
+  },
+  'description': 'Tipptext online kostenlos in realistische Handschrift umwandeln. 20+ Schriftarten, linierte Vorlagen, transparente LaTeX-Formeln und 300 DPI PDF-Export.',
+  'url': 'https://texttohandwriting.me/de'
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  'mainEntity': deFaqs.map(faq => ({
+    '@type': 'Question',
+    'name': faq.q,
+    'acceptedAnswer': {
+      '@type': 'Answer',
+      'text': faq.a
+    }
+  }))
+};
+
+const pageSchema = {
+  '@graph': [appSchema, faqSchema]
+};
+
+const germanSample = `Hallo! Willkommen beim Text-in-Handschrift-Konverter.
+
+Verwandeln Sie getippte Schulaufgaben, Vorlesungsmitschriften und Briefe in authentische handschriftliche Dokumente.
+
+Wichtigste Funktionen:
+• Über 20 natürliche Handschriften (Architects Daughter, Kalam, Caveat)
+• Papier-Vorlagen: Liniert, A4 Kollegblock mit rotem Rand, Kariert und Blanko
+• Tinteneffekte in Königsblau, Schwarz und Korrekturrot
+• Transparente LaTeX-Formeln (KaTeX) und handgezeichnete Tabellen
+• Druckreifer Export in 300 DPI als PDF und PNG
+
+Geben Sie Ihren Text hier ein, justieren Sie Ränder und Realismus-Schieberegler und laden Sie Ihre druckfertigen Seiten herunter.`;
+---
+
+<BaseLayout
+  title="Text in Handschrift Konverter - Getippten Text online in Handschrift umwandeln"
+  description="Getippten Text kostenlos online in realistische Handschrift umwandeln. 20+ Schriftarten, linierte Schulhefte, mathematische KaTeX-Formeln und 300 DPI PDF-Export."
+  canonicalUrl="https://texttohandwriting.me/de"
+  lang="de"
+  dir="ltr"
+  schema={pageSchema}
+  showHeroGradient={true}
+  activeTab="home"
+  fullWidth={true}
+>
+  <div class="space-y-6">
+
+    <!-- Haupt-Header -->
+    <header class="text-center max-w-4xl mx-auto pt-4 pb-2 px-4">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-hairline bg-canvas-soft text-[11px] font-mono text-mute mb-3">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>100% Client-Side Engine • 300 DPI Druckauflösung • Maximaler Datenschutz</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-primary leading-tight uppercase font-mono">
+        Text in Handschrift Konverter
+      </h1>
+      <p class="text-xs sm:text-sm text-body mt-2 max-w-2xl mx-auto leading-relaxed">
+        Verwandeln Sie Computerschrift in lebensechte handgeschriebene Hausaufgaben und Notizen mit subtilen menschlichen Unregelmäßigkeiten und hochauflösendem PDF-Export.
+      </p>
+    </header>
+
+    <!-- Ad Slot: Header Leaderboard -->
+    <AdSlot slotId="header-leaderboard" size="leaderboard" />
+
+    <!-- Interaktiver Kern-Editor -->
+    <section class="w-full max-w-full pb-8" aria-label="Handschrift-Studio">
+      <ConverterApp client:load lang="de" defaultFont="Architects Daughter" defaultPaper="single-ruled" initialText={germanSample} />
+    </section>
+
+    <!-- Ad Slot: In-Content Mid -->
+    <section class="max-w-5xl mx-auto px-4 py-2" aria-label="Werbung">
+      <AdSlot slotId="content-mid" size="in-content" />
+    </section>
+
+    <!-- Umfassender SEO-Bereich (10 Strukturierte Abschnitte) -->
+    <div class="max-w-4xl mx-auto py-12 px-4 border-t border-hairline space-y-12 text-body text-xs md:text-sm leading-relaxed">
+
+      <!-- Abschnitt 1 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">01.</span> Warum Handgeschriebenes im KI-Zeitalter Unverzichtbar Bleibt
+        </h2>
+        <p>
+          In einer Ära steriler und uniformer Computerschriften besitzt echte Handschrift eine unersetzliche menschliche Note. Eine handgeschriebene Notiz, Schulaufgabe oder ein persönlicher Brief vermittelt Wertschätzung, Sorgfalt und Charakter, die Standard-Schriftarten niemals erreichen. Kognitionswissenschaftliche Untersuchungen belegen wiederholt, dass Leser handschriftliche Aufzeichnungen als einprägsamer, authentischer und persönlicher empfinden.
+        </p>
+        <p>
+          Dennoch ist das manuelle Abschreiben dutzender Seiten für Hausarbeiten, Laborprotokolle oder Zusammenfassungen zeitaufwendig und führt zu Handkrämpfen, Tintenklecksen und Schreibfehlern. Unser <strong>Text in Handschrift Konverter</strong> schließt die Lücke zwischen digitaler Tippgeschwindigkeit und analoger Schreibkultur. Mithilfe moderner Webtechnologien wie HTML5 Canvas und Web Workers entsteht in Sekunden ein naturgetreues Schriftbild.
+        </p>
+        <p>
+          Ob Schüler, Student oder Lehrkraft: Sie behalten die volle Kontrolle über Schriftneigung, Zeilenhöhe, Randabstände und Tintenfarben.
+        </p>
+      </section>
+
+      <!-- Abschnitt 2 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">02.</span> Die Wissenschaft des Handschrift-Realismus: Unsere Rendering-Engine
+        </h2>
+        <p>
+          Gewöhnliche Online-Tools scheitern bei näherer Betrachtung, da sie digitale Schriften starr aneinanderreihen: Jeder Buchstabe "e" oder "t" ist mathematisch identisch, Zeilen verlaufen schnurgerade und die Deckkraft bleibt konstant. Dieser mechanische Eindruck verrät dem Betrachter sofort die computergenerierte Herkunft.
+        </p>
+        <p>
+          Echtes Schreiben wird durch mikroskopische neuromuskuläre Schwankungen geprägt. Unsere Rendering-Engine simuliert vier physikalische Kerneffekte:
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+          <div class="border border-hairline bg-canvas p-4 rounded-lg space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary">1. Individuelle Buchstabenneigung (Rotation Jitter)</h3>
+            <p class="text-xs text-mute">
+              Die Schreibhand verändert den Stiftwinkel beim Wandern über das Blatt kontinuierlich. Unsere Engine erzeugt eine kontrollierte Rotation zwischen <strong>&plusmn;2&deg; und &plusmn;4&deg;</strong> je Zeichen und verhindert so monotone Geradlinigkeit.
+            </p>
+          </div>
+          <div class="border border-hairline bg-canvas p-4 rounded-lg space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary">2. Grundlinien-Schwankung (Baseline Drift)</h3>
+            <p class="text-xs text-mute">
+              Beim Schreiben auf liniertem Papier liegen Wörter selten exakt auf der Hilfslinie, sondern tanzen leicht darüber oder darunter. Wir berechnen vertikale Verschiebungen von <strong>0,5px bis 1,8px</strong> pro Zeichen.
+            </p>
+          </div>
+          <div class="border border-hairline bg-canvas p-4 rounded-lg space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary">3. Tintendruck- und Deckkraft-Variation</h3>
+            <p class="text-xs text-mute">
+              Abhängig von Strichgeschwindigkeit und Papierwiderstand gibt die Kugel des Stifts unterschiedlich viel Tinte ab. Wir modulieren die Deckkraft zwischen <strong>85 % und 100 %</strong> für echten Kugelschreiber- und Füllercharakter.
+            </p>
+          </div>
+          <div class="border border-hairline bg-canvas p-4 rounded-lg space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary">4. Deterministische Zufallszahl (Seed)</h3>
+            <p class="text-xs text-mute">
+              Unser Zufallsgenerator arbeitet mit einem einstellbaren Seed-Wert. Bei Korrekturen im Text oder erneutem Rendern bleiben die Positionen und Schwankungen auf allen Seiten konsistent reproduzierbar.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Abschnitt 3 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">03.</span> Schritt-für-Schritt-Anleitung: Handschriftliche Dokumente Erstellen
+        </h2>
+        <p>In wenigen Augenblicken zu perfekt formatierten handschriftlichen Blättern:</p>
+        <ol class="list-decimal pl-5 space-y-3">
+          <li>
+            <strong>Inhalt eingeben oder importieren:</strong> Tippen Sie direkt in das Arbeitsblatt, fügen Sie Ihre Notizen ein oder extrahieren Sie Texte mittels <em>PDF Importieren</em> ohne manuelles Abtippen.
+          </li>
+          <li>
+            <strong>Handschriftart auswählen:</strong> Wählen Sie aus über 20 Schriften oder laden Sie Ihre eigene Font-Datei (<code>.ttf</code> oder <code>.otf</code>) hoch. Nutzen Sie akkurate Druckschriften wie <em>Architects Daughter</em> oder <em>Kalam</em> für Hausaufgaben oder geschwungene Schreibschriften wie <em>Dancing Script</em> für Briefe.
+          </li>
+          <li>
+            <strong>Papier und Ränder festlegen:</strong> Wählen Sie linierte Blätter mit rotem Rand, karierte Blöcke oder gelbes Notizpapier. Kalibrieren Sie den Zeilenabstand, damit die Schrift exakt auf den Linien sitzt.
+          </li>
+          <li>
+            <strong>Tintenfarbe und Stiftart bestimmen:</strong> Wählen Sie zwischen Königsblau, Kugelschreiber-Schwarz oder Rotstift und passen Sie die Farbnuancen nach Wunsch an.
+          </li>
+          <li>
+            <strong>LaTeX-Formeln und Tabellen einfügen:</strong> Ergänzen Sie mathematische Formeln mit KaTeX und fügen Sie handgezeichnete Tabellen ein, die dank transparentem Hintergrund die Papierlinien nicht überdecken.
+          </li>
+          <li>
+            <strong>Mehrere Seiten strukturieren:</strong> Nutzen Sie die Markierung <code>---page break---</code>, um gezielt Seitenumbrüche einzufügen. Ränder und Kopfzeilen werden automatisch auf Folgeseiten übertragen.
+          </li>
+          <li>
+            <strong>In 300 DPI Druckqualität exportieren:</strong> Wählen Sie die Export-Einstellung <strong>300 DPI (3x Qualität)</strong> für gestochen scharfe Ausdrucke und laden Sie Ihr fertiges PDF-Dokument herunter.
+          </li>
+        </ol>
+      </section>
+
+      <!-- Abschnitt 4 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">04.</span> Schriftarten-Vergleichsmatrix und Einsatzempfehlungen
+        </h2>
+        <p>
+          Die Wahl der passenden Schrift bestimmt die Glaubwürdigkeit des Schriftstücks. Vergleichen Sie unsere wichtigsten Stile:
+        </p>
+        <div class="overflow-x-auto border border-hairline rounded-lg">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-canvas-soft-2 border-b border-hairline text-primary font-mono uppercase">
+                <th class="p-3">Schriftname</th>
+                <th class="p-3">Stilrichtung</th>
+                <th class="p-3">Empfohlener Einsatzzweck</th>
+                <th class="p-3">Zeilenabstand</th>
+                <th class="p-3">Lesbarkeit</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-hairline">
+              <tr>
+                <td class="p-3 font-semibold text-primary">Architects Daughter</td>
+                <td class="p-3 text-mute">Präzise Architekten-Druckschrift</td>
+                <td class="p-3">Mathematik, MINT-Fächer, Laborberichte, Protokolle</td>
+                <td class="p-3 font-mono">30px - 32px</td>
+                <td class="p-3 text-green-500 font-bold">10 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Kalam</td>
+                <td class="p-3 text-mute">Natürliche Füllerschrift</td>
+                <td class="p-3">Schulaufgaben, Hausarbeiten, Sprachnotizen</td>
+                <td class="p-3 font-mono">28px - 30px</td>
+                <td class="p-3 text-green-500 font-bold">9.5 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Patrick Hand</td>
+                <td class="p-3 text-mute">Freundliche Rundschrift</td>
+                <td class="p-3">Lernzusammenfassungen, Geisteswissenschaften</td>
+                <td class="p-3 font-mono">28px - 32px</td>
+                <td class="p-3 text-green-500 font-bold">9 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Dancing Script</td>
+                <td class="p-3 text-mute">Fließende Schreibschrift</td>
+                <td class="p-3">Persönliche Briefe, Aufsätze, Urkunden</td>
+                <td class="p-3 font-mono">32px - 36px</td>
+                <td class="p-3 text-yellow-500 font-bold">8 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Sacramento</td>
+                <td class="p-3 text-mute">Elegante Monoline-Schreibschrift</td>
+                <td class="p-3">Gedichte, Glückwünsche, gestalterische Titel</td>
+                <td class="p-3 font-mono">30px - 34px</td>
+                <td class="p-3 text-yellow-500 font-bold">8 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Alex Brush</td>
+                <td class="p-3 text-mute">Kalligrafische Signatur</td>
+                <td class="p-3">Digitale Unterschriften, Freigaben</td>
+                <td class="p-3 font-mono">34px - 38px</td>
+                <td class="p-3 text-yellow-500 font-bold">7.5 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Caveat</td>
+                <td class="p-3 text-mute">Schnelle Filzstift-Notiz</td>
+                <td class="p-3">Spontane Vorlesungsnotizen, Checklisten</td>
+                <td class="p-3 font-mono">28px - 32px</td>
+                <td class="p-3 text-green-500 font-bold">8.5 / 10</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Abschnitt 5 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">05.</span> Notizblock-Vorlagen und Kalibrierung der Randausrichtung
+        </h2>
+        <p>
+          Ein häufiger Fehler bei generierter Handschrift ist das Verrutschen der Zeilen über die gedruckten Linien. In echten Notizheften ruhen Kleinbuchstaben exakt auf der Grundlinie, während Unterlängen (wie "g", "p", "y") die Linie nach unten durchbrechen.
+        </p>
+        <p>Unser Konverter bietet präzise Schieberegler zur Abstimmung:</p>
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>Vertikale Grundlinien-Position:</strong> Verschiebt den Textblock in der Höhe, bis die Buchstaben perfekt auf den Linien aufliegen.</li>
+          <li><strong>Zeilenabstands-Regler:</strong> Europäische Hefte haben Linienabstände von 7 bis 9 mm. Feinjustierung sorgt für synchrone Zeilen über die gesamte Seite.</li>
+          <li><strong>Abstand zum roten Rand:</strong> Verschiebt den Schreibbeginn nach rechts von der roten Randlinie, damit Platz für Aufgabennummern und Korrekturen bleibt.</li>
+          <li><strong>Eigene Blatt-Hintergründe:</strong> Fotografieren Sie eine leere Seite Ihres Schulhefts und laden Sie diese als Hintergrund hoch, um exakt auf Ihr Papier zu schreiben.</li>
+        </ul>
+      </section>
+
+      <!-- Abschnitt 6 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">06.</span> Druckanleitung für Papier: 100 % Realismus im Ausdruck
+        </h2>
+        <p>
+          Befolgen Sie diese vier Grundregeln, damit der Ausdruck nicht von einer echten handschriftlichen Abgabe zu unterscheiden ist:
+        </p>
+        <div class="space-y-3">
+          <div class="border-l-2 border-link pl-4 space-y-1">
+            <h3 class="font-bold text-primary font-mono text-xs">Regel 1: Immer in 300 DPI (3x Qualität) exportieren</h3>
+            <p class="text-xs text-mute">
+              Monitore lösen mit 72 bis 96 DPI auf, Drucker benötigen mindestens 300 DPI. Geringe Auflösungen führen zu ausgefransten Schriftkanten. 300 DPI liefert gestochen scharfe Konturen und natürliche Tintenkanten.
+            </p>
+          </div>
+          <div class="border-l-2 border-link pl-4 space-y-1">
+            <h3 class="font-bold text-primary font-mono text-xs">Regel 2: Drucken in "Tatsächlicher Größe" (100 % Skalierung)</h3>
+            <p class="text-xs text-mute">
+              Wählen Sie im Druckdialog niemals "An Druckbereich anpassen". Dies verkleinert die Seite um 4–7 % und verschiebt die Zeilen gegenüber echten Heften. Wählen Sie zwingend <strong>100 % / Tatsächliche Größe</strong>.
+            </p>
+          </div>
+          <div class="border-l-2 border-link pl-4 space-y-1">
+            <h3 class="font-bold text-primary font-mono text-xs">Regel 3: Direkt auf echte Collegeblock-Blätter drucken</h3>
+            <p class="text-xs text-mute">
+              Den höchsten Realitätsgrad erzielen Sie, wenn Sie echte Blätter aus Ihrem Block in den manuellen Papiereinzug des Druckers legen. Deaktivieren Sie die Papierlinien im Editor, damit nur der Text auf das linierte Papier gedruckt wird.
+            </p>
+          </div>
+          <div class="border-l-2 border-link pl-4 space-y-1">
+            <h3 class="font-bold text-primary font-mono text-xs">Regel 4: Cremefarbenes oder leicht getöntes Papier nutzen</h3>
+            <p class="text-xs text-mute">
+              Vermeiden Sie hochweißes 80g-Kopierpapier. Leicht cremefarbenes oder mattes Naturpapier mildert den harten Druckkontrast und imitiert echte Schreibwaren perfekt.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Abschnitt 7 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">07.</span> Mathematische LaTeX-Formeln und Transparente Tabellen
+        </h2>
+        <p>
+          Naturwissenschaftliche Aufgabenblätter erfordern mehr als reinen Fließtext – Formeln, Ableitungen und Tabellen gehören dazu:
+        </p>
+        <ul class="list-disc pl-5 space-y-2">
+          <li>
+            <strong>LaTeX-Unterstützung mit KaTeX:</strong> Schreiben Sie mathematische Terme in Standardsyntax (z. B. <code>\int_&#123;0&#125;^&#123;\infty&#125; e^&#123;-x^2&#125; dx = \frac&#123;\sqrt&#123;\pi&#125;&#125;&#123;2&#125;</code>). Die Formel wird mit 100 % transparentem Hintergrund auf die Seite gelegt und lässt die Heftlinien sichtbar.
+          </li>
+          <li>
+            <strong>Handgezeichnete Tabellengitter:</strong> Erstellen Sie Tabellen mit natürlich unregelmäßigen Linien, die sich nahtlos in die umgebende Handschrift einfügen.
+          </li>
+          <li>
+            <strong>Skizzen- und Diagramm-Upload:</strong> Fügen Sie Schaltpläne, organische Molekülstrukturen oder Biologie-Skizzen flexibel an jeder Stelle der Seite ein.
+          </li>
+        </ul>
+      </section>
+
+      <!-- Abschnitt 8 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">08.</span> Stapelverarbeitung für Große Dokumente mit dem Bulk-Generator
+        </h2>
+        <p>
+          Wenn Sie umfangreiche Skripte mit vielen Kapiteln oder Fragen umwandeln möchten, hilft unser <a href="/bulk-generator" class="text-link underline hover:text-primary">Bulk-Generator</a>:
+        </p>
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>Trennzeichen-Verarbeitung:</strong> Trennen Sie Seiten mit <code>===</code> in einem einzigen Eingabefeld, um mehrere Dokumente gleichzeitig zu verarbeiten.</li>
+          <li><strong>CSV-Tabellen-Import:</strong> Laden Sie eine CSV-Datei mit Aufgabenzeilen hoch, die automatisch in separate Seiten konvertiert werden.</li>
+          <li><strong>Web-Worker-Queue:</strong> Die Generierung läuft im Hintergrund-Thread Ihres Browsers ab, ohne die Benutzeroberfläche zu blockieren.</li>
+          <li><strong>Zusammenhängender Export:</strong> Laden Sie das Gesamtergebnis als ein durchgehendes PDF oder als nummeriertes ZIP-Archiv herunter.</li>
+        </ul>
+      </section>
+
+      <!-- Abschnitt 9 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">09.</span> Lokaler Datenschutz: Keine Server-Uploads und Maximale Sicherheit
+        </h2>
+        <p>
+          Privatsphäre ist ein zentraler Eckpfeiler unseres technischen Designs. Der Konverter arbeitet nach einem <strong>vollständig clientseitigen Modell</strong>:
+        </p>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li><strong>Keine Cloud-Übertragung:</strong> Textanalyse, Formel-Rendering und PDF-Generierung finden direkt im Arbeitsspeicher Ihres Browsers statt.</li>
+          <li><strong>Keine Speicherung auf Servern:</strong> Ihre privaten Hausaufgaben, Unterschriften und Schriftdateien verlassen Ihr Endgerät nicht.</li>
+          <li><strong>Offline funktionsfähig:</strong> Sobald die Seite geladen ist, können Sie alle Funktionen auch ohne aktive Internetverbindung nutzen.</li>
+        </ul>
+      </section>
+
+      <!-- Abschnitt 10 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">10.</span> Ethische Leitlinien und Akademische Redlichkeit
+        </h2>
+        <p>
+          Dieses Werkzeug wurde zur visuellen Gestaltung, für ansprechende Lernunterlagen und persönliche Korrespondenz entwickelt. Wir appellieren an einen verantwortungsvollen Umgang:
+        </p>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li>Das Tool dient der Arbeitserleichterung, visuellen Gestaltung und persönlichen Produktivität.</li>
+          <li>Es ist <strong>nicht</strong> dazu bestimmt, verbindliche Prüfungsrichtlinien zu umgehen, die eine handschriftliche Ausführung unter Aufsicht vorschreiben.</li>
+          <li>Beachten Sie stets die Vorgaben Ihrer Bildungseinrichtung. Weitere Hinweise finden Sie in unserem <a href="/disclaimer" class="text-link underline hover:text-primary">akademischen Haftungsausschluss</a>.</li>
+        </ul>
+      </section>
+
+      <!-- FAQ Akkordeon -->
+      <section class="pt-8 border-t border-hairline space-y-6">
+        <div class="text-center space-y-1">
+          <h2 class="text-lg md:text-xl font-bold tracking-tight text-primary uppercase font-mono">Häufig Gestellte Fragen (FAQ)</h2>
+          <p class="text-xs text-mute font-mono">Antworten zu Schriftrealismus, PDF-Export und Druckoptionen.</p>
+        </div>
+        <div class="space-y-3">
+          {deFaqs.map(faq => (
+            <details class="group border border-hairline bg-canvas rounded-lg transition-all [&_summary::-webkit-details-marker]:hidden">
+              <summary class="flex justify-between items-center font-mono font-semibold text-xs text-primary p-4 cursor-pointer select-none">
+                <span>{faq.q}</span>
+                <span class="text-mute group-open:rotate-180 transition-transform font-bold text-xs leading-none">v</span>
+              </summary>
+              <div class="px-4 pb-4 pt-0 text-xs text-body leading-relaxed border-t border-hairline/50 mt-1 pt-2">
+                <p>{faq.a}</p>
+              </div>
+            </details>
+          ))}
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Interne Verlinkungen zu weiteren Tools -->
+    <RelatedTools current="/de" />
+
+    <!-- Ad Slot: Footer Leaderboard -->
+    <AdSlot slotId="footer-leaderboard" size="leaderboard" />
+
+  </div>
+</BaseLayout>

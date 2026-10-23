@@ -1,0 +1,435 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ConverterApp from '../components/converter/ConverterApp';
+import AdSlot from '../components/common/AdSlot.astro';
+import RelatedTools from '../components/common/RelatedTools.astro';
+
+const esFaqs = [
+  {
+    q: '¿Cómo funciona el convertidor de texto a letra manuscrita?',
+    a: 'Nuestra herramienta procesa el texto directamente en tu navegador usando HTML5 Canvas y Web Workers. Aplica variaciones micrométricas a cada letra (rotación, desplazamiento de línea y densidad de tinta) para imitar la caligrafía humana real.'
+  },
+  {
+    q: '¿Puedo insertar fórmulas matemáticas y tablas transparentes?',
+    a: 'Sí. Puedes escribir código LaTeX (procesado con KaTeX) y crear tablas cuadriculadas dibujadas a mano. Ambos elementos se renderizan con fondo transparente para que las líneas del cuaderno escolar queden perfectamente visibles debajo.'
+  },
+  {
+    q: '¿Qué fuentes manuscritas están disponibles?',
+    a: 'Dispones de más de 20 fuentes tipográficas de alta calidad, como Architects Daughter, Kalam, Patrick Hand, Dancing Script y Caveat. Además, puedes subir tus propios archivos de fuentes .ttf o .otf.'
+  },
+  {
+    q: '¿La descarga en PDF es de alta resolución para imprimir?',
+    a: 'Absolutamente. Puedes exportar en 300 DPI (calidad de imprenta profesional), lo que garantiza bordes nítidos sin pixelación al imprimir en papel físico tamaño A4 o Carta.'
+  },
+  {
+    q: '¿Mis textos o archivos se guardan en algún servidor?',
+    a: 'No. El procesamiento es 100% local en tu navegador. Ningún texto, fórmula ni imagen subida sale de tu dispositivo, asegurando total privacidad.'
+  },
+  {
+    q: '¿Puedo imprimir directamente en un cuaderno escolar con líneas reales?',
+    a: 'Sí. Puedes desactivar las líneas del papel en el panel de exportación y ajustar el espaciado de línea para que coincida exactamente con las rayas de tu cuaderno físico antes de imprimir.'
+  }
+];
+
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  'name': 'Convertidor de Texto a Letra Manuscrita (Español)',
+  'operatingSystem': 'Any (Web Browser)',
+  'applicationCategory': 'BrowserApplication',
+  'inLanguage': 'es',
+  'offers': {
+    '@type': 'Offer',
+    'price': '0',
+    'priceCurrency': 'USD',
+    'availability': 'https://schema.org/InStock'
+  },
+  'description': 'Convierte texto digital en letra manuscrita realista online gratis. 20+ fuentes, papel rayado, fórmulas matemáticas KaTeX y PDF en 300 DPI.',
+  'url': 'https://texttohandwriting.me/es'
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  'mainEntity': esFaqs.map(faq => ({
+    '@type': 'Question',
+    'name': faq.q,
+    'acceptedAnswer': {
+      '@type': 'Answer',
+      'text': faq.a
+    }
+  }))
+};
+
+const pageSchema = {
+  '@graph': [appSchema, faqSchema]
+};
+
+const spanishSample = `¡Hola! Bienvenido al Convertidor de Texto a Letra Manuscrita.
+
+Transforma tus trabajos escolares, apuntes de clase y cartas en documentos manuscritos auténticos.
+
+Características Principales:
+• Más de 20 fuentes caligráficas naturales (Architects Daughter, Kalam, Caveat)
+• Plantillas de papel: rayado simple, cuaderno A4 con margen rojo, cuadrícula y liso
+• Efectos de bolígrafo y pluma en azul real, negro y rojo
+• Fórmulas científicas LaTeX (KaTeX) y tablas con fondo 100% transparente
+• Exportación en PDF y PNG de alta resolución a 300 DPI
+
+Escribe o pega aquí tu contenido, ajusta los controles de margen y realismo, y descarga tus hojas manuscritas listas para imprimir.`;
+---
+
+<BaseLayout
+  title="Convertidor de Texto a Letra Manuscrita - Pasar Texto a Mano Online Gratis"
+  description="Convierte texto digital en letra manuscrita realista online gratis. 20+ fuentes caligráficas, hojas de cuaderno rayadas, fórmulas matemáticas y PDF en 300 DPI."
+  canonicalUrl="https://texttohandwriting.me/es"
+  lang="es"
+  dir="ltr"
+  schema={pageSchema}
+  showHeroGradient={true}
+  activeTab="home"
+  fullWidth={true}
+>
+  <div class="space-y-6">
+
+    <!-- Encabezado Principal -->
+    <header class="text-center max-w-4xl mx-auto pt-4 pb-2 px-4">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-hairline bg-canvas-soft text-[11px] font-mono text-mute mb-3">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>Motor 100% en Navegador • Calidad de Impresión 300 DPI • Privacidad Total</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-primary leading-tight uppercase font-mono">
+        Convertidor de Texto a Letra Manuscrita
+      </h1>
+      <p class="text-xs sm:text-sm text-body mt-2 max-w-2xl mx-auto leading-relaxed">
+        Convierte texto digital en apuntes y tareas escritas a mano con sutiles imperfecciones humanas, márgenes configurables y descarga en PDF de alta fidelidad.
+      </p>
+    </header>
+
+    <!-- Ad Slot: Header Leaderboard -->
+    <AdSlot slotId="header-leaderboard" size="leaderboard" />
+
+    <!-- Aplicación Interactiva Principal -->
+    <section class="w-full max-w-full pb-8" aria-label="Estudio de escritura">
+      <ConverterApp client:load lang="es" defaultFont="Architects Daughter" defaultPaper="single-ruled" initialText={spanishSample} />
+    </section>
+
+    <!-- Ad Slot: In-Content Mid -->
+    <section class="max-w-5xl mx-auto px-4 py-2" aria-label="Publicidad">
+      <AdSlot slotId="content-mid" size="in-content" />
+    </section>
+
+    <!-- Contenido SEO Completo (10 Secciones Estructuradas) -->
+    <div class="max-w-4xl mx-auto py-12 px-4 border-t border-hairline space-y-12 text-body text-xs md:text-sm leading-relaxed">
+
+      <!-- Sección 1 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">01.</span> Por qué el Contenido Escrito a Mano Sigue Importando en la Era de la IA
+        </h2>
+        <p>
+          En una época dominada por tipografías digitales uniformes y artificiales, la escritura manuscrita conserva un toque humano insustituible. Una nota, un trabajo escolar o una carta escrita a mano transmite intencionalidad, dedicación y calidez que ninguna fuente estándar puede igualar. Investigaciones cognitivas demuestran reiteradamente que los lectores perciben los apuntes manuscritos como más memorables y auténticos.
+        </p>
+        <p>
+          Sin embargo, transcribir manualmente decenas de páginas de tareas, reportes de laboratorio o apuntes de clase es agotador y provoca fatiga muscular, manchas de tinta y errores ortográficos. Nuestro <strong>Convertidor de Texto a Letra Manuscrita</strong> combina la rapidez de la redacción digital con la estética analógica. Mediante HTML5 Canvas, Web Workers en segundo plano y modelos matemáticos de aleatoriedad, convierte tus notas digitales en caligrafía orgánica en cuestión de segundos.
+        </p>
+        <p>
+          Ya seas un estudiante preparando trabajos con portada, un profesor diseñando material didáctico o una persona que redacta cartas personales, esta herramienta te ofrece control absoluto sobre trazos, márgenes, renglones y tonos de tinta.
+        </p>
+      </section>
+
+      <!-- Sección 2 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">02.</span> La Ciencia del Realismo Caligráfico: Cómo Funciona Nuestro Motor
+        </h2>
+        <p>
+          La mayoría de convertidores simples fracasan a primera vista porque renderizan fuentes estándar de manera lineal: cada letra "e" o "a" es idéntica, las líneas son perfectamente rectas y el grosor nunca cambia. Para la vista humana, esa regularidad mecánica revela de inmediato que el documento fue generado por computadora.
+        </p>
+        <p>
+          La caligrafía manual real está sujeta a microvariaciones neuromusculares continuas. Nuestro motor de renderizado emula cuatro fenómenos físicos fundamentales:
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+          <div class="border border-hairline bg-canvas p-4 rounded-lg space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary">1. Rotación e Inclinación por Carácter</h3>
+            <p class="text-xs text-mute">
+              La mano humana varía levemente el ángulo de trazo al desplazarse sobre el papel. Nuestro motor aplica variaciones aleatorias de rotación entre <strong>&plusmn;2&deg; y &plusmn;4&deg;</strong> por letra, evitando rigidez sin comprometer la legibilidad.
+            </p>
+          </div>
+          <div class="border border-hairline bg-canvas p-4 rounded-lg space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary">2. Vibración y Desplazamiento de Línea Base</h3>
+            <p class="text-xs text-mute">
+              Al escribir sobre papel rayado, las letras flotan o descienden sutilmente respecto a la línea guía. Calculamos desplazamientos verticales de <strong>0.5px a 1.8px</strong> por carácter, logrando el asentamiento auténtico de un bolígrafo.
+            </p>
+          </div>
+          <div class="border border-hairline bg-canvas p-4 rounded-lg space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary">3. Variación de Presión y Opacidad de Tinta</h3>
+            <p class="text-xs text-mute">
+              Al deslizarse por el papel, la punta del bolígrafo deposita tinta de forma irregular según la velocidad del trazo. Modulamos la densidad entre el <strong>85% y 100%</strong> para simular el flujo orgánico de tinta líquida o gel.
+            </p>
+          </div>
+          <div class="border border-hairline bg-canvas p-4 rounded-lg space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary">4. Semilla Aleatoria Determinista</h3>
+            <p class="text-xs text-mute">
+              Nuestro generador pseudoaleatorio utiliza un número de semilla reproducible. Si editas texto o vuelves a renderizar, las variaciones exactas se conservan de forma idéntica entre páginas.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección 3 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">03.</span> Guía Paso a Paso: Cómo Generar Apuntes Manuscritos Realistas
+        </h2>
+        <p>Crear documentos de calidad impecable toma menos de dos minutos. Sigue este procedimiento:</p>
+        <ol class="list-decimal pl-5 space-y-3">
+          <li>
+            <strong>Ingresa o Importa tu Texto:</strong> Escribe directamente en la hoja interactiva, pega tus notas de clase o pulsa <em>Importar PDF</em> para extraer texto limpio de presentaciones o archivos digitales sin reescribir a mano.
+          </li>
+          <li>
+            <strong>Elige la Fuente Caligráfica Adecuada:</strong> Selecciona entre nuestro catálogo de más de 20 fuentes o sube tu propia fuente escaneada (<code>.ttf</code> o <code>.otf</code>). Usa tipos prolijos como <em>Architects Daughter</em> o <em>Kalam</em> para entregas académicas, o cursivas fluidas como <em>Dancing Script</em> para cartas formales.
+          </li>
+          <li>
+            <strong>Configura el Rayado y los Márgenes:</strong> Escoge tu plantilla de papel favorita: <em>Cuaderno A4 Rayado</em> con línea roja lateral, bloc legal amarillo o cuadrícula matemática. Ajusta el deslizador de interlineado para que el texto descanse con naturalidad sobre los renglones.
+          </li>
+          <li>
+            <strong>Selecciona el Color y Tipo de Tinta:</strong> Alterna entre Azul Real, Azul Marino, Negro Bolígrafo o Rojo de corrección. También puedes escribir códigos hexadecimales para igualar tu bolígrafo preferido.
+          </li>
+          <li>
+            <strong>Inserta Fórmulas LaTeX y Tablas:</strong> Añade ecuaciones matemáticas con formato LaTeX, inserta tablas con líneas irregulares hechas a mano o agrega esquemas con fondo transparente que no ocultan el rayado del cuaderno.
+          </li>
+          <li>
+            <strong>Separación en Múltiples Páginas:</strong> Para tareas largas, inserta el separador <code>---page break---</code> para comenzar una hoja nueva. El sistema pagina automáticamente conservando márgenes y encabezados homogéneos.
+          </li>
+          <li>
+            <strong>Exporta a 300 DPI de Alta Calidad:</strong> En el panel de exportación, elige tu formato (PNG individual, archivo ZIP con todas las páginas o documento PDF completo), activa la resolución <strong>300 DPI (Calidad 3x)</strong> y descarga tu trabajo.
+          </li>
+        </ol>
+      </section>
+
+      <!-- Sección 4 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">04.</span> Matriz Comparativa de Fuentes y Casos de Uso Recomendados
+        </h2>
+        <p>
+          Seleccionar la tipografía adecuada es esencial para lograr el aspecto visual deseado. Compara nuestras fuentes principales:
+        </p>
+        <div class="overflow-x-auto border border-hairline rounded-lg">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-canvas-soft-2 border-b border-hairline text-primary font-mono uppercase">
+                <th class="p-3">Nombre de Fuente</th>
+                <th class="p-3">Estilo Caligráfico</th>
+                <th class="p-3">Uso Recomendado</th>
+                <th class="p-3">Interlineado Sugerido</th>
+                <th class="p-3">Legibilidad</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-hairline">
+              <tr>
+                <td class="p-3 font-semibold text-primary">Architects Daughter</td>
+                <td class="p-3 text-mute">Imprenta Prolija de Arquitecto</td>
+                <td class="p-3">Tareas de Ciencias, Reportes de Laboratorio, Ingeniería</td>
+                <td class="p-3 font-mono">30px - 32px</td>
+                <td class="p-3 text-green-500 font-bold">10 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Kalam</td>
+                <td class="p-3 text-mute">Trazo Natural de Pluma</td>
+                <td class="p-3">Deberes Escolares, Apuntes Generales, Textos Mixtos</td>
+                <td class="p-3 font-mono">28px - 30px</td>
+                <td class="p-3 text-green-500 font-bold">9.5 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Patrick Hand</td>
+                <td class="p-3 text-mute">Imprenta Redondeada Amigable</td>
+                <td class="p-3">Humanidades, Resúmenes de Estudio, Esquemas</td>
+                <td class="p-3 font-mono">28px - 32px</td>
+                <td class="p-3 text-green-500 font-bold">9 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Dancing Script</td>
+                <td class="p-3 text-mute">Cursiva Fluida</td>
+                <td class="p-3">Cartas Personales, Ensayos Literarios, Dedicatorias</td>
+                <td class="p-3 font-mono">32px - 36px</td>
+                <td class="p-3 text-yellow-500 font-bold">8 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Sacramento</td>
+                <td class="p-3 text-mute">Monolínea Elegante</td>
+                <td class="p-3">Poesía, Saludos Formales, Encabezados Estéticos</td>
+                <td class="p-3 font-mono">30px - 34px</td>
+                <td class="p-3 text-yellow-500 font-bold">8 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Alex Brush</td>
+                <td class="p-3 text-mute">Firma Caligráfica</td>
+                <td class="p-3">Firmas Electrónicas, Certificados de Autorización</td>
+                <td class="p-3 font-mono">34px - 38px</td>
+                <td class="p-3 text-yellow-500 font-bold">7.5 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Caveat</td>
+                <td class="p-3 text-mute">Trazo Rápido de Rotulador</td>
+                <td class="p-3">Apuntes Rápidos de Clase, Listas, Diarios</td>
+                <td class="p-3 font-mono">28px - 32px</td>
+                <td class="p-3 text-green-500 font-bold">8.5 / 10</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Sección 5 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">05.</span> Calibración de Márgenes y Renglones de Cuaderno
+        </h2>
+        <p>
+          Un error habitual en caligrafía digital es la desalineación respecto a las líneas del papel. En un cuaderno físico, las letras se apoyan directamente sobre la raya, mientras los trazos descendentes (como "p", "q", "g", "y") caen naturalmente por debajo.
+        </p>
+        <p>Nuestra plataforma incorpora controles precisos de calibración:</p>
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>Posición Vertical de Línea Base:</strong> Permite ajustar la altura inicial de todo el bloque de texto para que las letras minúsculas descansen limpiamente sobre los renglones.</li>
+          <li><strong>Regulación de Interlineado:</strong> Los cuadernos estándar cuentan con separaciones de 7 a 8 mm (28–32px). Ajustar este control mantiene la sincronía en toda la página.</li>
+          <li><strong>Separación del Margen Rojo:</strong> Permite desplazar el inicio del texto hacia la derecha de la línea roja vertical, dejando espacio para numeración de preguntas o notas del profesor.</li>
+          <li><strong>Fondos de Cuaderno Personalizados:</strong> Si utilizas hojas membretadas o cuadernos institucionales, puedes fotografiar una hoja en blanco, subirla como fondo y escribir directamente sobre ella.</li>
+        </ul>
+      </section>
+
+      <!-- Sección 6 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">06.</span> Guía de Impresión Física: 100% Realismo en Papel Real
+        </h2>
+        <p>
+          Si tu objetivo es imprimir hojas que resulten indistinguibles de una tarea hecha a mano, sigue estas recomendaciones esenciales:
+        </p>
+        <div class="space-y-3">
+          <div class="border-l-2 border-link pl-4 space-y-1">
+            <h3 class="font-bold text-primary font-mono text-xs">Regla 1: Exporta Siempre a 300 DPI (Calidad 3x)</h3>
+            <p class="text-xs text-mute">
+              Las pantallas muestran imágenes a 72–96 DPI, pero las impresoras físicas imprimen a 300–600 DPI. Exportar en baja resolución genera letras pixeladas y borrosas al imprimir. El modo 300 DPI produce bordes nítidos y texturas de tinta auténticas.
+            </p>
+          </div>
+          <div class="border-l-2 border-link pl-4 space-y-1">
+            <h3 class="font-bold text-primary font-mono text-xs">Regla 2: Imprime en "Tamaño Real" (Escala 100%)</h3>
+            <p class="text-xs text-mute">
+              En el cuadro de diálogo de impresión de tu lector PDF (Chrome o Acrobat), nunca elijas "Ajustar al área imprimible". Esa opción reduce la escala un 4–7%, descalibrando la altura de los renglones. Selecciona siempre <strong>100% / Tamaño Real</strong>.
+            </p>
+          </div>
+          <div class="border-l-2 border-link pl-4 space-y-1">
+            <h3 class="font-bold text-primary font-mono text-xs">Regla 3: Impresión en Hojas de Cuaderno Físico</h3>
+            <p class="text-xs text-mute">
+              Para un realismo absoluto, puedes imprimir directamente sobre hojas arrancadas de tu cuaderno físico. Desactiva las líneas en las opciones de exportación y alimenta las hojas rayadas por la bandeja manual de tu impresora.
+            </p>
+          </div>
+          <div class="border-l-2 border-link pl-4 space-y-1">
+            <h3 class="font-bold text-primary font-mono text-xs">Regla 4: Usa Papel Color Crema o Marfil</h3>
+            <p class="text-xs text-mute">
+              Evita el papel fotocopia blanco brillante de 80 g/m². El papel ahuesado o ligeramente crema suaviza el contraste de la tinta y emula la calidez de los cuadernos escolares reales.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección 7 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">07.</span> Fórmulas Matemáticas LaTeX y Tablas con Fondo Transparente
+        </h2>
+        <p>
+          Las tareas de ciencias e ingeniería incluyen deducciones matemáticas, reacciones químicas y tablas de datos. Nuestra plataforma cuenta con herramientas especializadas:
+        </p>
+        <ul class="list-disc pl-5 space-y-2">
+          <li>
+            <strong>Soporte LaTeX con KaTeX:</strong> Escribe expresiones matemáticas con sintaxis estándar (por ejemplo, <code>\int_&#123;0&#125;^&#123;\infty&#125; e^&#123;-x^2&#125; dx = \frac&#123;\sqrt&#123;\pi&#125;&#125;&#123;2&#125;</code>). Visualiza la fórmula en vivo e insértala en tu página con fondo 100% transparente para que no tape las rayas del papel.
+          </li>
+          <li>
+            <strong>Tablas Cuadriculadas con Trazos Manuales:</strong> Diseña tablas con cuadrículas ligeramente irregulares que se integran de forma orgánica con la caligrafía circundante.
+          </li>
+          <li>
+            <strong>Subida de Diagramas y Esquemas:</strong> Sube fotos de gráficos de circuitos, moléculas orgánicas o esquemas biológicos y arrástralos a la posición deseada en tu hoja.
+          </li>
+        </ul>
+      </section>
+
+      <!-- Sección 8 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">08.</span> Conversión Masiva por Lotes con el Generador Bulk
+        </h2>
+        <p>
+          Cuando tienes documentos extensos con decenas de temas o preguntas, generar hoja por hoja es impráctico. Nuestro <a href="/bulk-generator" class="text-link underline hover:text-primary">Generador Masivo (Bulk)</a> agiliza el flujo:
+        </p>
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>División por Delimitador:</strong> Separa páginas automáticamente utilizando <code>===</code> en un solo campo de texto para procesar múltiples archivos en lote.</li>
+          <li><strong>Carga de Hojas de Cálculo CSV:</strong> Sube un archivo CSV con filas de preguntas o registros y la herramienta las distribuirá en hojas individuales.</li>
+          <li><strong>Procesamiento en Segundo Plano:</strong> Los Web Workers procesan las páginas sin congelar tu navegador ni saturar la memoria.</li>
+          <li><strong>Salida Unificada:</strong> Descarga todos los archivos como un único PDF continuo o un archivo comprimido ZIP con imágenes numeradas.</li>
+        </ul>
+      </section>
+
+      <!-- Sección 9 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">09.</span> Privacidad en el Navegador: Cero Servidores y Máxima Seguridad
+        </h2>
+        <p>
+          La privacidad es un pilar fundamental en nuestra arquitectura técnica. El convertidor funciona mediante un <strong>modelo 100% en el lado del cliente</strong>:
+        </p>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li><strong>Sin Telemetría en la Nube:</strong> Todo el procesamiento del texto, renderizado de fórmulas y ensamblado del PDF se ejecuta dentro del entorno seguro de tu navegador.</li>
+          <li><strong>Sin Almacenamiento Remoto:</strong> Tus tareas, notas, firmas y fuentes personalizadas nunca se envían a servidores externos ni se almacenan en bases de datos.</li>
+          <li><strong>Funcionamiento Sin Conexión:</strong> Una vez cargada la página, las funciones esenciales de conversión operan incluso sin conexión a internet.</li>
+        </ul>
+      </section>
+
+      <!-- Sección 10 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">10.</span> Directrices Éticas y Honestidad Académica
+        </h2>
+        <p>
+          Aunque nuestra herramienta está diseñada para asistir en la maquetación de notas, diseño gráfico, correspondencia personal y productividad, debe utilizarse con responsabilidad ética:
+        </p>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li>La herramienta tiene como fin mejorar la presentación, el aprendizaje visual y la confección de apuntes estéticos.</li>
+          <li><strong>No</strong> está pensada para vulnerar los criterios de evaluación de instituciones educativas que exijan escritura manual presencial.</li>
+          <li>Si una institución educativa exige caligrafía manual física como criterio de evaluación, los estudiantes deben respetar sus normativas. Consulta nuestro <a href="/disclaimer" class="text-link underline hover:text-primary">descargo de responsabilidad</a> para más detalles.</li>
+        </ul>
+      </section>
+
+      <!-- Acordeón de Preguntas Frecuentes (FAQ) -->
+      <section class="pt-8 border-t border-hairline space-y-6">
+        <div class="text-center space-y-1">
+          <h2 class="text-lg md:text-xl font-bold tracking-tight text-primary uppercase font-mono">Preguntas Frecuentes (FAQ)</h2>
+          <p class="text-xs text-mute font-mono">Respuestas a dudas comunes sobre realismo de fuentes, exportación en PDF y opciones de impresión.</p>
+        </div>
+        <div class="space-y-3">
+          {esFaqs.map(faq => (
+            <details class="group border border-hairline bg-canvas rounded-lg transition-all [&_summary::-webkit-details-marker]:hidden">
+              <summary class="flex justify-between items-center font-mono font-semibold text-xs text-primary p-4 cursor-pointer select-none">
+                <span>{faq.q}</span>
+                <span class="text-mute group-open:rotate-180 transition-transform font-bold text-xs leading-none">v</span>
+              </summary>
+              <div class="px-4 pb-4 pt-0 text-xs text-body leading-relaxed border-t border-hairline/50 mt-1 pt-2">
+                <p>{faq.a}</p>
+              </div>
+            </details>
+          ))}
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Enlaces Internos a Herramientas Relacionadas -->
+    <RelatedTools current="/es" />
+
+    <!-- Ad Slot: Footer Leaderboard -->
+    <AdSlot slotId="footer-leaderboard" size="leaderboard" />
+
+  </div>
+</BaseLayout>

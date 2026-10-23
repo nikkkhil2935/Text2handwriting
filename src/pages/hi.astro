@@ -1,0 +1,424 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ConverterApp from '../components/converter/ConverterApp';
+import AdSlot from '../components/common/AdSlot.astro';
+import RelatedTools from '../components/common/RelatedTools.astro';
+
+const hindiFaqs = [
+  {
+    q: 'क्या यह कनवर्टर हिंदी (देवनागरी लिपि) का पूर्ण समर्थन करता है?',
+    a: 'हाँ! हमारी प्रणाली में विशेष रूप से Kalam, Laila, Tillana और Amita जैसे देवनागरी हस्तलेखन फ़ॉन्ट शामिल हैं जो सभी मात्राओं, संयुक्त अक्षरों और अनुस्वारों को बिना टूटे स्वाभाविक रूप से प्रदर्शित करते हैं।'
+  },
+  {
+    q: 'क्या गणित के समीकरण और टेबल पारदर्शी पृष्ठभूमि में आते हैं?',
+    a: 'बिल्कुल। KaTeX द्वारा रेंडर किए गए गणितीय सूत्र और हाथ से बनाई गई ग्रिड टेबल 100% पारदर्शी बैकग्राउंड के साथ आती हैं, जिससे नोटबुक की लाइनें उनके नीचे स्पष्ट रूप से दिखाई देती हैं।'
+  },
+  {
+    q: 'क्या मैं सीधे अपने स्कूल या कॉलेज की असली कॉपी के पन्नों पर प्रिंट कर सकता हूँ?',
+    a: 'हाँ! आप एक्सपोर्ट पैनल में कागज की रेखाओं (Paper Lines) को बंद कर सकते हैं और लाइन स्पेसिंग को अपनी कॉपी के अनुसार सेट करके अपनी प्रिंटर ट्रे में असली नोटबुक पेज रखकर प्रिंट ले सकते हैं।'
+  },
+  {
+    q: 'क्या मेरी फाइलें या असाइनमेंट किसी सर्वर पर अपलोड होते हैं?',
+    a: 'कदापि नहीं। यह कनवर्टर 100% क्लाइंट-साइड तकनीक पर काम करता है। आपका पूरा टेक्स्ट, गणितीय सूत्र और तस्वीरें आपके अपने ब्राउज़र के अंदर ही प्रोसेस होती हैं।'
+  },
+  {
+    q: 'हाई-क्वालिटी प्रिंट के लिए कौन सा रिज़ॉल्यूशन चुनना चाहिए?',
+    a: 'भौतिक प्रिंटिंग के लिए हमेशा 300 DPI (3x Quality) विकल्प चुनें। इससे अक्षरों के किनारे शार्प आते हैं और प्रिंटर पर वास्तविक हाथ से लिखे पेन का रूप मिलता है।'
+  }
+];
+
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  'name': 'हिंदी टेक्स्ट टू हैंडराइटिंग कनवर्टर (Hindi)',
+  'operatingSystem': 'Any (Web Browser)',
+  'applicationCategory': 'BrowserApplication',
+  'inLanguage': 'hi',
+  'offers': {
+    '@type': 'Offer',
+    'price': '0',
+    'priceCurrency': 'INR',
+    'availability': 'https://schema.org/InStock'
+  },
+  'description': 'डिजिटल हिंदी टेक्स्ट को असली हाथ से लिखी लिखावट में बदलें। देवनागरी फ़ॉन्ट (Kalam, Laila), पारदर्शी गणित सूत्र और 300 DPI पीडीएफ डाउनलोड।',
+  'url': 'https://texttohandwriting.me/hi'
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  'mainEntity': hindiFaqs.map(faq => ({
+    '@type': 'Question',
+    'name': faq.q,
+    'acceptedAnswer': {
+      '@type': 'Answer',
+      'text': faq.a
+    }
+  }))
+};
+
+const pageSchema = {
+  '@graph': [appSchema, faqSchema]
+};
+
+const hindiSampleText = `नमस्ते! टेक्स्ट टू हैंडराइटिंग कनवर्टर में आपका स्वागत है।
+
+यहाँ आप अपने डिजिटल टेक्स्ट को असली हस्तलिखित नोट्स (Handwritten Notes) और स्कूल-कॉलेज असाइनमेंट में बदल सकते हैं।
+
+मुख्य विशेषताएं:
+• देवनागरी हस्तलेखन फ़ॉन्ट: Kalam, Laila, Tillana, Amita
+• असली नोटबुक पेपर: सिंगल-रूल्ड, A4 नोटबुक, ग्राफ और सादा पन्ना
+• नीला और काला बॉलपॉइंट / जेल पेन इंक इफ़ेक्ट
+• पारदर्शी गणितीय सूत्र (LaTeX) और ग्रिड टेबल
+• उच्च गुणवत्ता 300 DPI PDF व PNG एक्सपोर्ट
+
+अपने स्कूल या कॉलेज के असाइनमेंट, प्रोजेक्ट फाइल्स और हस्तलिखित पत्रों को कुछ ही सेकंड में तैयार करें।`;
+---
+
+<BaseLayout
+  title="टेक्स्ट टू हैंडराइटिंग कनवर्टर (हिंदी) - टाइप टेक्स्ट को असली हस्तलेखन में बदलें"
+  description="निःशुल्क ऑनलाइन हिंदी टेक्स्ट टू हैंडराइटिंग कनवर्टर। देवनागरी हस्तलेखन फ़ॉन्ट (कलाम, लैला), पारदर्शी गणित सूत्र, रूल्ड पेपर और 300 DPI पीडीएफ डाउनलोड।"
+  canonicalUrl="https://texttohandwriting.me/hi"
+  lang="hi"
+  dir="ltr"
+  schema={pageSchema}
+  showHeroGradient={true}
+  activeTab="home"
+  fullWidth={true}
+>
+  <div class="space-y-6">
+
+    <!-- Hero Header -->
+    <header class="text-center max-w-4xl mx-auto pt-4 pb-2 px-4">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-hairline bg-canvas-soft text-[11px] font-mono text-mute mb-3">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>100% नि:शुल्क • देवनागरी फ़ॉन्ट • 300 DPI प्रिंट तैयार</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-primary leading-tight uppercase font-mono">
+        हिंदी टेक्स्ट टू हैंडराइटिंग कनवर्टर
+      </h1>
+      <p class="text-xs sm:text-sm text-body mt-2 max-w-2xl mx-auto leading-relaxed">
+        अपने हिंदी और अंग्रेजी टेक्स्ट को कुछ ही सेकंड में यथार्थवादी हस्तलिखित असाइनमेंट और नोटबुक पेजों में बदलें। Kalam और Laila देवनागरी फ़ॉन्ट के साथ।
+      </p>
+    </header>
+
+    <!-- Ad Slot: Header Leaderboard -->
+    <AdSlot slotId="header-leaderboard" size="leaderboard" />
+
+    <!-- Core Interactive Island -->
+    <section class="w-full max-w-full pb-8" aria-label="हस्तलेखन स्टूडियो">
+      <ConverterApp client:load lang="hi" defaultFont="Kalam" defaultPaper="single-ruled" initialText={hindiSampleText} />
+    </section>
+
+    <!-- Ad Slot: In-Content Mid -->
+    <section class="max-w-5xl mx-auto px-4 py-2" aria-label="विज्ञापन">
+      <AdSlot slotId="content-mid" size="in-content" />
+    </section>
+
+    <!-- Rich SEO Content Section (10 Structured Sections in Hindi) -->
+    <div class="max-w-4xl mx-auto py-12 px-4 border-t border-hairline space-y-12 text-body text-xs md:text-sm leading-relaxed">
+
+      <!-- Section 1 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">01.</span> कृत्रिम बुद्धिमत्ता (AI) के दौर में हस्तलिखित सामग्री का महत्व
+        </h2>
+        <p>
+          आज के डिजिटल युग में जहाँ सब कुछ कंप्यूटर फॉन्ट से टाइप किया जाता है, हाथ की लिखावट (हस्तलेखन) का अपना एक विशेष मानवीय महत्व है। एक हस्तलिखित पत्र, स्कूल का असाइनमेंट या प्रैक्टिकल फाइल व्यक्तिगत प्रयास और प्रामाणिकता का संदेश देती है जिसे डिजिटल फॉन्ट कभी नहीं छू सकते।
+        </p>
+        <p>
+          लेकिन स्कूल और कॉलेज के लिए दर्जनों पेज हाथ से लिखना अत्यंत थकाऊ होता है जिससे हाथों में दर्द, स्याही के धब्बे और गलतियों की संभावना बढ़ जाती है। हमारा <strong>टेक्स्ट टू हैंडराइटिंग कनवर्टर</strong> डिजिटल टाइपिंग की गति और असली हस्तलेखन की सुंदरता को एक साथ लाता है।
+        </p>
+        <p>
+          चाहे आप छात्र हों जो <a href="/assignment-formatter" class="text-link underline hover:text-primary">फॉर्मेटेड असाइनमेंट</a> तैयार कर रहे हैं, या शिक्षक जो हस्तलिखित नोट्स बना रहे हैं, यह टूल आपको प्रत्येक अक्षर के घुमाव, मार्जिन और स्याही के रंग पर पूर्ण नियंत्रण प्रदान करता है।
+        </p>
+      </section>
+
+      <!-- Section 2 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">02.</span> हस्तलेखन यथार्थवाद का विज्ञान: हमारा इंजन कैसे काम करता है
+        </h2>
+        <p>
+          साधारण कनवर्टर कंप्यूटर स्क्रीन पर केवल एक फॉन्ट चिपका देते हैं, जिसमें हर 'क' या 'a' बिल्कुल एक जैसा दिखता है। इंसानी आँख तुरंत पहचान लेती है कि यह कंप्यूटर से बना है।
+        </p>
+        <p>
+          मानव हस्तलेखन में नसों और मांसपेशियों की सूक्ष्म हलचल शामिल होती है। हमारा ब्राउज़र इंजन 4 प्राकृतिक भौतिक सिद्धांतों का अनुकरण करता है:
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+          <div class="border border-hairline bg-canvas p-4 rounded-lg space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary">1. अक्षर-दर-अक्षर झुकाव व कंपन (Slant Jitter)</h3>
+            <p class="text-xs text-mute">
+              हाथ से लिखते समय कलाई की स्थिति के अनुसार अक्षरों का कोण बदलता रहता है। हमारा इंजन प्रत्येक अक्षर में <strong>&plusmn;2&deg; से &plusmn;4&deg;</strong> तक का प्राकृतिक रोटेशन जोड़ता है।
+            </p>
+          </div>
+          <div class="border border-hairline bg-canvas p-4 rounded-lg space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary">2. बेसलाइन बहाव (Baseline Drift)</h3>
+            <p class="text-xs text-mute">
+              कॉपी की लाइन पर लिखते समय शब्द लाइन से थोड़ा ऊपर या नीचे फिसलते हैं। हम प्रति अक्षर <strong>0.5px से 1.8px</strong> का वर्टिकल विस्थापन जोड़ते हैं।
+            </p>
+          </div>
+          <div class="border border-hairline bg-canvas p-4 rounded-lg space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary">3. स्याही का दबाव व प्रवाह (Ink Variation)</h3>
+            <p class="text-xs text-mute">
+              कागज पर पेन चलने की गति के अनुसार स्याही की मोटाई बदलती है। हम स्ट्रोक घनत्व को <strong>85% से 100%</strong> के बीच मॉड्यूलेट करते हैं जिससे असली बॉलपॉइंट और जेल पेन का एहसास होता है।
+            </p>
+          </div>
+          <div class="border border-hairline bg-canvas p-4 rounded-lg space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary">4. स्थिर रैंडम सीड (Deterministic Seed)</h3>
+            <p class="text-xs text-mute">
+              यदि आप टेक्स्ट बदलते हैं या पेज को दोबारा एक्सपोर्ट करते हैं, तो आपकी निर्धारित रैंडम सीड संख्या के कारण हर अक्षर का कंपन पहले जैसा ही समान रहता है।
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">03.</span> चरण-दर-चरण मार्गदर्शिका: यथार्थवादी हस्तलिखित नोट्स कैसे तैयार करें
+        </h2>
+        <p>अपनी असाइनमेंट शीट तैयार करने के लिए इन सरल चरणों का पालन करें:</p>
+        <ol class="list-decimal pl-5 space-y-3">
+          <li>
+            <strong>टेक्स्ट टाइप या पेस्ट करें:</strong> ऊपर दी गई लाइव शीट पर सीधे लिखें, अपने नोट्स पेस्ट करें या <em>PDF इम्पोर्ट</em> बटन से किताबों या स्लाइड्स का टेक्स्ट बिना टाइप किए निकालें।
+          </li>
+          <li>
+            <strong>उपयुक्त हस्तलेखन फ़ॉन्ट चुनें:</strong> हिंदी और देवनागरी के लिए <em>Kalam</em> या <em>Laila</em> चुनें। अंग्रेजी के लिए <em>Architects Daughter</em> या <em>Patrick Hand</em> चुनें। आप अपना व्यक्तिगत फॉन्ट (<code>.ttf</code> या <code>.otf</code>) भी अपलोड कर सकते हैं।
+          </li>
+          <li>
+            <strong>कागज व मार्जिन सेट करें:</strong> सिंगल रूल्ड (सिंगल लाइन कॉपी), A4 नोटबुक या ग्राफ पेपर चुनें। लाइन स्पेसिंग स्लाइडर से अक्षरों को कॉपी की नीली लाइन पर ठीक से बैठाएँ।
+          </li>
+          <li>
+            <strong>पेन की स्याही का रंग चुनें:</strong> क्लासिक रॉयल ब्लू, बॉलपॉइंट ब्लैक या जेल पेन इंक चुनें।
+          </li>
+          <li>
+            <strong>गणितीय सूत्र और टेबल जोड़ें:</strong> LaTeX की मदद से जटिल गणितीय समीकरण और हाथ से खींची गई टेबल जोड़ें जो 100% पारदर्शी बैकग्राउंड के साथ आती हैं।
+          </li>
+          <li>
+            <strong>मल्टी-पेज ब्रेक:</strong> लंबे असाइनमेंट के लिए जहाँ नया पन्ना शुरू करना हो, वहाँ <code>---page break---</code> जोड़ें। सिस्टम अपने आप नया पेज बना देगा।
+          </li>
+          <li>
+            <strong>300 DPI पर डाउनलोड करें:</strong> एक्सपोर्ट विकल्पों में <strong>300 DPI (3x Quality)</strong> चुनें और सीधे PDF डाउनलोड करें।
+          </li>
+        </ol>
+      </section>
+
+      <!-- Section 4 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">04.</span> देवनागरी व हस्तलेखन फ़ॉन्ट तुलना मैट्रिक्स
+        </h2>
+        <p>
+          सही फ़ॉन्ट का चयन असाइनमेंट की प्रामाणिकता के लिए अत्यंत आवश्यक है:
+        </p>
+        <div class="overflow-x-auto border border-hairline rounded-lg">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-canvas-soft-2 border-b border-hairline text-primary font-mono uppercase">
+                <th class="p-3">फ़ॉन्ट नाम</th>
+                <th class="p-3">शैली / लिपि</th>
+                <th class="p-3">उपयुक्त उपयोग</th>
+                <th class="p-3">सुझाई गई लाइन स्पेसिंग</th>
+                <th class="p-3">पठनीयता रेटिंग</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-hairline">
+              <tr>
+                <td class="p-3 font-semibold text-primary">Kalam</td>
+                <td class="p-3 text-mute">प्राकृतिक देवनागरी / कलम हस्तलेखन</td>
+                <td class="p-3">हिंदी स्कूल असाइनमेंट, कॉलेज प्रोजेक्ट्स, नोट्स</td>
+                <td class="p-3 font-mono">28px - 30px</td>
+                <td class="p-3 text-green-500 font-bold">10 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Laila</td>
+                <td class="p-3 text-mute">सुंदर सुलेख देवनागरी</td>
+                <td class="p-3">हिंदी निबंध, औपचारिक पत्र, कविताएं</td>
+                <td class="p-3 font-mono">30px - 32px</td>
+                <td class="p-3 text-green-500 font-bold">9.5 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Architects Daughter</td>
+                <td class="p-3 text-mute">साफ वास्तुशिल्प प्रिंट</td>
+                <td class="p-3">गणित, इंजीनियरिंग नोट्स, प्रैक्टिकल रिकॉर्ड्स</td>
+                <td class="p-3 font-mono">30px - 32px</td>
+                <td class="p-3 text-green-500 font-bold">10 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Patrick Hand</td>
+                <td class="p-3 text-mute">मित्रवत गोल लिखावट</td>
+                <td class="p-3">सामान्य अध्ययन नोट्स, थ्योरी सारांश</td>
+                <td class="p-3 font-mono">28px - 32px</td>
+                <td class="p-3 text-green-500 font-bold">9 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Dancing Script</td>
+                <td class="p-3 text-mute">प्रवाहपूर्ण कर्सिव</td>
+                <td class="p-3">व्यक्तिगत पत्र, अंग्रेजी निबंध, आमंत्रण</td>
+                <td class="p-3 font-mono">32px - 36px</td>
+                <td class="p-3 text-yellow-500 font-bold">8 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Caveat</td>
+                <td class="p-3 text-mute">अनौपचारिक रफ लिखावट</td>
+                <td class="p-3">क्लास लेक्चर नोट्स, टू-डू लिस्ट, डायरी</td>
+                <td class="p-3 font-mono">28px - 32px</td>
+                <td class="p-3 text-green-500 font-bold">8.5 / 10</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 5 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">05.</span> नोटबुक पेपर प्रीसेट व मार्जिन अलाइनमेंट कैलिब्रेशन
+        </h2>
+        <p>
+          डिजिटल हस्तलेखन में सबसे आम गलती अक्षरों का कॉपी की लाइनों से भटक जाना है। भारतीय स्कूलों में उपयोग होने वाली क्लासमेट या नटराज नोटबुक में अक्षरों का निचला हिस्सा नीली लाइन पर टिकता है, जबकि 'ग', 'य' की नीचे की डंडी लाइन से नीचे उतरती है।
+        </p>
+        <p>हमारे टूल में विशेष स्लाइडर्स मौजूद हैं:</p>
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>वर्टिकल बेसलाइन पोजीशन:</strong> पूरे टेक्स्ट ब्लॉक को ऊपर-नीचे खिसकाकर अक्षरों को लाइन पर सटीक बैठाता है।</li>
+          <li><strong>लाइन स्पेसिंग (Line Spacing):</strong> भारतीय रजिस्टरों और कॉपियों के 7.1mm से 8.5mm स्पेसिंग के साथ एकदम सटीक तालमेल बिठाता है।</li>
+          <li><strong>लाल हाशिया (Red Margin):</strong> बाईं ओर की लाल खड़ी रेखा से टेक्स्ट की दूरी सेट करता है ताकि प्रश्न संख्या लिखने की जगह बचे।</li>
+          <li><strong>कस्टम कॉपी पेज फोटो अपलोड:</strong> यदि आपके स्कूल या कॉलेज का अपना विशेष मुद्रित पन्ना है, तो उसका खाली फोटो खींचकर अपलोड करें और सीधे उसी पर लिखें।</li>
+        </ul>
+      </section>
+
+      <!-- Section 6 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">06.</span> भौतिक प्रिंटिंग गाइड: असली पन्नों पर 100% यथार्थवादी प्रिंट प्राप्त करना
+        </h2>
+        <p>
+          यदि आपका उद्देश्य प्रिंट आउट निकालकर शिक्षक को जमा करना है, तो इन 4 नियमों का अवश्य पालन करें:
+        </p>
+        <div class="space-y-3">
+          <div class="border-l-2 border-link pl-4 space-y-1">
+            <h3 class="font-bold text-primary font-mono text-xs">नियम 1: हमेशा 300 DPI पर एक्सपोर्ट करें</h3>
+            <p class="text-xs text-mute">
+              स्क्रीन केवल 72 DPI दिखाती है, जबकि प्रिंटर 300 DPI पर प्रिंट करते हैं। 300 DPI से स्याही के बारीक कण और स्ट्रोक प्रिंट पर असली बॉलपॉइंट पेन जैसे दिखते हैं।
+            </p>
+          </div>
+          <div class="border-l-2 border-link pl-4 space-y-1">
+            <h3 class="font-bold text-primary font-mono text-xs">नियम 2: प्रिंटर में 'Actual Size' (100% स्केल) चुनें</h3>
+            <p class="text-xs text-mute">
+              प्रिंट डायलॉग में कभी भी 'Fit to Page' न चुनें क्योंकि यह पन्ने को 95% सिकोड़ देता है जिससे लाइनें मिसमैच हो जाती हैं। हमेशा <strong>100% / Actual Size</strong> चुनें।
+            </p>
+          </div>
+          <div class="border-l-2 border-link pl-4 space-y-1">
+            <h3 class="font-bold text-primary font-mono text-xs">नियम 3: असली कॉपी के पन्नों पर सीधे प्रिंटिंग</h3>
+            <p class="text-xs text-mute">
+              असली नोटबुक से फटे हुए पन्नों पर सीधे प्रिंट करें। इसके लिए हमारे टूल में लाइनें बंद कर दें और प्रिंटर की ट्रे में अपनी लाइन वाली कॉपी का पन्ना लगाएँ।
+            </p>
+          </div>
+          <div class="border-l-2 border-link pl-4 space-y-1">
+            <h3 class="font-bold text-primary font-mono text-xs">नियम 4: ऑफ-व्हाइट या क्रीम रंग का कागज इस्तेमाल करें</h3>
+            <p class="text-xs text-mute">
+              एकदम सफेद फोटोकॉपी पेपर के बजाय हल्के क्रीम या आइवरी पेपर का उपयोग करें जिससे स्याही का तीखापन कम होता है और कॉपी का असली प्राकृतिक रंग मिलता है।
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 7 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">07.</span> पारदर्शी LaTeX गणितीय सूत्र व हाथ से बनी ग्रिड तालिकाएँ
+        </h2>
+        <p>
+          साइंस, फिजिक्स, केमिस्ट्री और मैथ्स के असाइनमेंट में केवल वाक्य नहीं होते—उनमें समीकरण और टेबल भी होते हैं:
+        </p>
+        <ul class="list-disc pl-5 space-y-2">
+          <li>
+            <strong>KaTeX के साथ LaTeX सपोर्ट:</strong> मानक गणितीय कोड लिखें (जैसे <code>\int_&#123;0&#125;^&#123;\infty&#125; e^&#123;-x^2&#125; dx = \frac&#123;\sqrt&#123;\pi&#125;&#125;&#123;2&#125;</code>)। यह सूत्र 100% पारदर्शी बैकग्राउंड के साथ पन्ने पर आता है ताकि नीचे की लाइनें न छिपें।
+          </li>
+          <li>
+            <strong>हाथ से खींची गई तालिकाएँ:</strong> कंप्यूटर की सीधी रेखाओं के बजाय हाथ से बनी टेढ़ी-मेढ़ी ग्रिड टेबल बनाएँ जो लिखावट के साथ स्वाभाविक लगती हैं।
+          </li>
+          <li>
+            <strong>डायग्राम और स्केच जोड़ें:</strong> सर्किट डायग्राम, बायोलॉजी स्केच या केमिस्ट्री के सूत्र अपलोड करें और पन्ने पर जहाँ चाहें वहाँ सेट करें।
+          </li>
+        </ul>
+      </section>
+
+      <!-- Section 8 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">08.</span> बल्क जनरेटर के साथ बड़े पैमाने पर असाइनमेंट तैयार करना
+        </h2>
+        <p>
+          जब आपके पास 50-100 पन्नों का बड़ा असाइनमेंट हो, तो एक-एक पन्ना बनाना मुश्किल होता है। हमारा <a href="/bulk-generator" class="text-link underline hover:text-primary">बल्क जनरेटर</a> इसे आसान बनाता है:
+        </p>
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>डिलिमिटर आधारित विभाजन:</strong> <code>===</code> जोड़कर एक ही टेक्स्ट से दर्जनों फाइलें एक साथ बनाएँ।</li>
+          <li><strong>CSV स्प्रेडशीट अपलोड:</strong> प्रश्नों या रिकॉर्ड की CSV फाइल अपलोड करें, सिस्टम अपने आप अलग-अलग पेज बना देगा।</li>
+          <li><strong>वेब वर्कर बैकग्राउंड प्रोसेसिंग:</strong> आपका ब्राउज़र धीमा हुए बिना बैकग्राउंड में तेज़ी से पेज रेंडर करता है।</li>
+          <li><strong>संयुक्त PDF आउटपुट:</strong> सभी पन्नों को एक साथ सिंगल PDF फाइल या ZIP फोल्डर में डाउनलोड करें।</li>
+        </ul>
+      </section>
+
+      <!-- Section 9 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">09.</span> क्लाइंट-साइड गोपनीयता: शून्य सर्वर अपलोड और पूर्ण सुरक्षा
+        </h2>
+        <p>
+          हम आपकी गोपनीयता का पूरा सम्मान करते हैं। यह टूल <strong>100% क्लाइंट-साइड मॉडल</strong> पर चलता है:
+        </p>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li><strong>शून्य क्लाउड अपलोड:</strong> आपका टेक्स्ट, नोट्स, हस्ताक्षर और फाइलें किसी बाहरी सर्वर पर नहीं भेजी जाती हैं।</li>
+          <li><strong>कोई डेटा स्टोरेज नहीं:</strong> आपके दस्तावेज़ केवल आपके कंप्यूटर या मोबाइल के ब्राउज़र में ही रेंडर होते हैं।</li>
+          <li><strong>ऑफ़लाइन क्षमता:</strong> एक बार वेबसाइट खुल जाने के बाद यह इंटरनेट बंद होने पर भी काम करती है।</li>
+        </ul>
+      </section>
+
+      <!-- Section 10 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">10.</span> नैतिक दिशानिर्देश और शैक्षणिक ईमानदारी अस्वीकरण
+        </h2>
+        <p>
+          यह टूल प्रेजेंटेशन, व्यक्तिगत नोट्स, डिजाइन और सीखने की सुगमता के लिए बनाया गया है। हम छात्रों से नैतिक उपयोग का आग्रह करते हैं:
+        </p>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li>यह टूल केवल असाइनमेंट की सुंदरता और तैयारी में सहायता के लिए है।</li>
+          <li>यह किसी भी शैक्षणिक संस्थान की वास्तविक परीक्षा या हस्तलिखित मूल्यांकन के नियमों को तोड़ने के लिए नहीं है।</li>
+          <li>यदि आपका विद्यालय या कॉलेज शारीरिक रूप से हाथ से लिखने का निर्देश देता है, तो कृपया उनके नियमों का सम्मान करें। अधिक जानकारी के लिए हमारा <a href="/disclaimer" class="text-link underline hover:text-primary">अस्वीकरण</a> पढ़ें।</li>
+        </ul>
+      </section>
+
+      <!-- FAQ Section Accordions -->
+      <section class="pt-8 border-t border-hairline space-y-6">
+        <div class="text-center space-y-1">
+          <h2 class="text-lg md:text-xl font-bold tracking-tight text-primary uppercase font-mono">अक्सर पूछे जाने वाले प्रश्न (FAQ)</h2>
+          <p class="text-xs text-mute font-mono">हस्तलेखन फ़ॉन्ट, PDF एक्सपोर्ट और प्रिंटिंग से संबंधित सामान्य प्रश्न।</p>
+        </div>
+        <div class="space-y-3">
+          {hindiFaqs.map(faq => (
+            <details class="group border border-hairline bg-canvas rounded-lg transition-all [&_summary::-webkit-details-marker]:hidden">
+              <summary class="flex justify-between items-center font-mono font-semibold text-xs text-primary p-4 cursor-pointer select-none">
+                <span>{faq.q}</span>
+                <span class="text-mute group-open:rotate-180 transition-transform font-bold text-xs leading-none">v</span>
+              </summary>
+              <div class="px-4 pb-4 pt-0 text-xs text-body leading-relaxed border-t border-hairline/50 mt-1 pt-2">
+                <p>{faq.a}</p>
+              </div>
+            </details>
+          ))}
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Internal Backlinks: Related Tools -->
+    <RelatedTools current="/hi" />
+
+    <!-- Ad Slot: Footer Leaderboard -->
+    <AdSlot slotId="footer-leaderboard" size="leaderboard" />
+
+  </div>
+</BaseLayout>

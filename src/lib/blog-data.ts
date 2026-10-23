@@ -578,6 +578,361 @@ Chapter 2: Arrays and Linked Lists
 <h2>Step 3: Using Academic Assignment Headers</h2>
 <p>For school homework and lab file submissions, use our <a href="/assignment-formatter">assignment maker</a>. It automatically formats cover headers containing Student Name, Subject, Date, and Roll Number across all pages while keeping line heights aligned to A4 Notebook Ruled paper guidelines.</p>
     `
+  },
+  {
+    slug: 'how-to-write-assignments-on-mobile-with-handwriting-converter',
+    title: 'How to Convert Text to Handwriting on Mobile Phones (Android & iOS)',
+    description: 'Complete guide to generating realistic handwritten notes on smartphones. Learn how to format text, download 300 DPI PDFs, and print directly from mobile.',
+    date: 'July 02, 2026',
+    readTime: '6 min read',
+    author: 'Text to Handwriting Mobile Team',
+    category: 'Guides',
+    relatedSlugs: ['how-to-make-typed-text-look-handwritten', 'how-to-automate-100-pages-of-assignments'],
+    content: `
+<h2>Creating Handwritten Notes on the Go</h2>
+<p>Many students do not always have immediate access to a laptop or desktop computer when working on homework or lecture summaries. Fortunately, our <a href="/">text to handwriting converter</a> is fully responsive and optimized for mobile browsers across Android and iOS devices.</p>
+<p>This guide explains how to format multi-page handwritten assignments directly from your phone and download print-ready PDFs without losing quality.</p>
+
+<h2>Step 1: Mobile Text Entry and PDF Import</h2>
+<p>Typing long paragraphs on a mobile keyboard can be tedious. To save time, you can:</p>
+<ul>
+  <li><strong>Copy & Paste from Classroom Apps:</strong> Copy questions, assignment briefs, or study guides directly from Google Classroom, WhatsApp, or email into the editor sheet.</li>
+  <li><strong>Import Existing PDF Documents:</strong> Tap the <em>Import PDF</em> button in the toolbar. The client-side extractor parses text from your document without uploading your file to any external server.</li>
+  <li><strong>Voice Dictation:</strong> Use your phone's built-in speech-to-text keyboard to dictate notes naturally. The text will appear directly in the editor ready for handwriting styling.</li>
+</ul>
+
+<h2>Step 2: Choosing Mobile-Friendly Handwriting Fonts</h2>
+<p>On high-density mobile screens (OLED and Retina displays), font readability is essential. We recommend:</p>
+<ol>
+  <li><strong>Architects Daughter:</strong> Ideal for academic assignments, clean letter separation, and high legibility.</li>
+  <li><strong>Kalam:</strong> A warm, organic handwriting style that closely matches standard blue ballpoint pen writing.</li>
+  <li><strong>Caveat:</strong> Great for informal notes, quick reminders, and study flashcards.</li>
+</ol>
+
+<h2>Step 3: Auto-Pagination and Page Breaks on Touchscreens</h2>
+<p>To create a multi-page document on mobile, type <code>---page break---</code> on a new line wherever you want the next page to start. The converter will automatically paginate your content, allowing you to preview each page by swiping or clicking through the page navigation pills.</p>
+
+<h2>Step 4: Exporting and Printing Directly from Your Phone</h2>
+<p>Once you are satisfied with your preview:</p>
+<ul>
+  <li>Select <strong>300 DPI (3x Quality)</strong> in the export options.</li>
+  <li>Tap <strong>Export PDF</strong> to compile your pages into a single document.</li>
+  <li>Open the downloaded PDF in your mobile PDF reader and use <em>AirPrint</em> (iOS) or <em>Wi-Fi Direct Printing</em> (Android) to send the document directly to your home printer. Always set scaling to <strong>Actual Size (100%)</strong>.</li>
+</ul>
+    `
+  },
+  {
+    slug: 'how-to-insert-math-equations-and-diagrams-handwritten-assignments',
+    title: 'How to Insert Handwritten Math Equations & Diagrams in Assignments',
+    description: 'Step-by-step tutorial on embedding LaTeX formulas with KaTeX, wobbly hand-drawn tables, and custom diagrams into handwritten assignment sheets.',
+    date: 'July 04, 2026',
+    readTime: '7 min read',
+    author: 'Text to Handwriting STEM Team',
+    category: 'Tutorials',
+    relatedSlugs: ['how-to-automate-100-pages-of-assignments', 'how-to-convert-long-notes-to-handwritten-pdf-bulk'],
+    content: `
+<h2>The Problem with Technical Handwritten Notes</h2>
+<p>Most online handwriting tools only handle basic plain text. As soon as you need to write a physics equation, an integral formula, or a scientific data table, they fail. Students are often forced to write formulas by hand on blank spaces or settle for jarring digital screenshots pasted into their work.</p>
+<p>Our converter solves this problem with built-in <strong>LaTeX math rendering</strong> and <strong>organic wobbly tables</strong> that match your selected ink color and paper texture.</p>
+
+<h2>Using LaTeX Math with Live KaTeX Preview</h2>
+<p>To insert a mathematical expression into your handwritten sheet:</p>
+<ol>
+  <li>Click the <strong>&pi; Math Formula</strong> icon in the editor toolbar.</li>
+  <li>In the modal dialog, enter your formula using standard LaTeX syntax. For example:
+    <pre><code>E = mc^2
+\\int_{0}^{\\pi} \\sin(x) dx = 2
+\\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}</code></pre>
+  </li>
+  <li>Watch the live preview update in real time powered by KaTeX.</li>
+  <li>Click <strong>Insert Formula</strong>. The formula is converted into high-resolution canvas text matching your active ink color and placed cleanly inline with your notes.</li>
+</ol>
+
+<h2>Building Hand-Drawn Wobbly Grid Tables</h2>
+<p>Standard tables from spreadsheet applications look too rigid and artificial when placed alongside handwriting. To add realistic tables:</p>
+<ul>
+  <li>Click the <strong>Table</strong> icon in the toolbar.</li>
+  <li>Select the number of rows and columns needed for your observation data or comparison.</li>
+  <li>Our engine renders the grid lines with subtle irregular wiggles and pressure variations, making the table look hand-ruled with a ruler and pen.</li>
+  <li>Type your data cells directly into the table cells using your chosen handwriting font.</li>
+</ul>
+
+<h2>Uploading Science Diagrams and Circuit Graphs</h2>
+<p>For biology sketches, circuit diagrams, or organic chemistry rings, use the <strong>Upload Diagram</strong> button. You can scale, rotate, and reposition your image anywhere on the sheet. We recommend using transparent PNG diagrams with dark lines so they blend seamlessly into the notebook lines.</p>
+<p>Try these features in our <a href="/">converter</a> or prepare school submissions with our <a href="/assignment-formatter">assignment formatter</a>.</p>
+    `
+  },
+  {
+    slug: 'best-ink-colors-for-school-assignments-blue-vs-black-vs-gel',
+    title: 'Best Ink Colors for School Assignments: Blue vs Black vs Gel Pen Emulation',
+    description: 'Compare fountain blue, royal ballpoint, classic black, and graphite tones for realistic assignment presentation. Tips to avoid flat artificial coloring.',
+    date: 'July 06, 2026',
+    readTime: '5 min read',
+    author: 'Text to Handwriting Design',
+    category: 'Design',
+    relatedSlugs: ['the-science-of-human-handwriting-why-randomness-is-key', 'best-handwriting-fonts-for-assignments'],
+    content: `
+<h2>Why Flat Digital Colors Look Fake</h2>
+<p>When someone uses pure digital black (<code>#000000</code>) or bright electric blue (<code>#0000FF</code>) for handwriting, the human eye immediately recognizes it as computer-rendered. Real physical pen ink is a chemical suspension that reacts with paper fibers, producing subtle gradients, transparency, and tonal depth.</p>
+<p>This guide explains how to choose and configure authentic ink colors for school, college, and professional documents.</p>
+
+<h2>1. Royal Blue & Fountain Navy (The Student Standard)</h2>
+<p>In most schools and universities, blue ink is the standard for homework, laboratory journals, and examination booklets.</p>
+<ul>
+  <li><strong>Royal Ballpoint Blue:</strong> Hex <code>#1c355e</code> or <code>#1a3a6b</code>. This replicates standard oil-based ballpoint ink, featuring slight transparency and smooth mid-tones.</li>
+  <li><strong>Fountain Pen Navy:</strong> Hex <code>#0f2d59</code>. Richer and slightly darker with high pigment density, ideal for elegant submissions and humanities notes.</li>
+</ul>
+
+<h2>2. Dark Graphite & Carbon Black (Technical Work)</h2>
+<p>For mathematics, physics derivations, and engineering records, black ink is widely preferred. However, avoid pure black:</p>
+<ul>
+  <li><strong>Graphite / Charcoal:</strong> Hex <code>#282828</code> or <code>#2f3542</code>. Replicates 0.5mm gel pens or 2B graphite pencils with soft edges that do not overpower the page guidelines.</li>
+  <li><strong>Indian Ink / Fine-liner:</strong> Hex <code>#1e1e1e</code>. Crisp and legible for dense technical notes without looking like a laser printer toner dump.</li>
+</ul>
+
+<h2>3. Teacher Correction Red & Annotation Tones</h2>
+<p>If you are a teacher creating correction keys, graded sample sheets, or instructional worksheets, use <strong>Crimson Red</strong> (<code>#9e1b32</code>) or <strong>Burnt Sienna</strong>. These provide clear visual hierarchy when reviewing student submissions.</p>
+
+<h2>Setting Ink Opacity and Pressure Controls</h2>
+<p>In the converter's <em>Realism Panel</em>, enable <strong>Ink Pressure Variation</strong>. By modulating character opacity between 85% and 100%, the engine creates the natural fading and pooling effects seen in real pen strokes.</p>
+<p>Preview all ink presets and fonts on our <a href="/handwriting-font-preview">font preview page</a> or start converting in the <a href="/">handwriting tool</a>.</p>
+    `
+  },
+  {
+    slug: 'how-to-print-handwriting-on-ruled-paper-without-lines',
+    title: 'How to Print Digital Handwriting Directly onto Physical Ruled Paper',
+    description: 'Master the technique of printing handwritten text onto physical notebook paper without double lines. Step-by-step alignment and tray feed instructions.',
+    date: 'July 08, 2026',
+    readTime: '6 min read',
+    author: 'Text to Handwriting Team',
+    category: 'Tutorials',
+    relatedSlugs: ['how-to-print-digital-handwriting-on-ruled-notebook-paper', 'a-guide-to-lined-paper-presets-for-assignments'],
+    content: `
+<h2>The Ultimate Realism Hack: Physical Paper Printing</h2>
+<p>Even with high-resolution digital paper textures, teachers and examiners who physically handle assignment sheets might notice the difference between printed paper lines and genuine factory-ruled notebook paper. The ultimate solution is simple: print your digital handwriting <strong>directly onto real notebook paper</strong>.</p>
+<p>When executed correctly, this eliminates all suspicion because the paper itself, the binding, the red margin, and the ruling are 100% authentic physical stationery.</p>
+
+<h2>Step 1: Calibrate Line Spacing with a Physical Ruler</h2>
+<p>Before exporting, measure your physical notebook paper:</p>
+<ol>
+  <li>Measure the vertical distance between two adjacent lines with a physical millimeter ruler. Standard college-ruled notebooks are typically <strong>7.1mm</strong>, while wide-ruled notebooks are <strong>8.7mm</strong>.</li>
+  <li>In the converter, set your paper preset to <em>A4 Notebook Ruled</em> and adjust the <strong>Line Spacing slider</strong> to match your physical line height (typically 28px to 32px depending on font size).</li>
+  <li>Adjust the <strong>Vertical Baseline slider</strong> so that the base of lowercase letters aligns precisely with the guide line.</li>
+</ol>
+
+<h2>Step 2: Hide the Digital Paper Guidelines on Export</h2>
+<p>This is the most critical step. If you leave digital lines enabled, your printer will print digital lines on top of your physical lines, creating unsightly double lines.</p>
+<ul>
+  <li>Open the <strong>Export Panel</strong> on the converter.</li>
+  <li>Toggle the option: <strong>Hide Paper Background / Transparent Background</strong>.</li>
+  <li>Ensure only the handwritten text, diagrams, and formulas remain visible.</li>
+</ul>
+
+<h2>Step 3: Printer Tray Setup and Calibration Test</h2>
+<p>Feeding loose notebook pages into desktop printers requires care to prevent jams and crooked margins:</p>
+<ol>
+  <li>Tear or cut a clean sheet from your notebook, trimming any jagged spiral edges.</li>
+  <li>Place a single test sheet into your printer's manual feed tray or primary paper cassette.</li>
+  <li>In your computer's print dialog, set paper size to <strong>A4</strong> and scaling to <strong>100% / Actual Size</strong>.</li>
+  <li>Print a one-page test. Hold the sheet up to the light to check whether the text sits cleanly atop the physical ruled lines.</li>
+  <li>If the text floats too high or low, adjust the <em>Vertical Baseline</em> slider by 2–4 pixels in the converter and re-export.</li>
+</ol>
+<p>For custom paper templates you can print from scratch, visit our <a href="/notebook-paper-generator">notebook paper generator</a>.</p>
+    `
+  },
+  {
+    slug: 'handwriting-speed-vs-typing-why-schools-still-require-handwritten-homework',
+    title: 'Why Schools Still Require Handwritten Assignments in the Age of AI',
+    description: 'Explore why professors and school boards mandate handwritten homework in 2026. Neurocognitive benefits, anti-plagiarism checks, and practical strategies.',
+    date: 'July 10, 2026',
+    readTime: '7 min read',
+    author: 'Text to Handwriting Research',
+    category: 'Research',
+    relatedSlugs: ['digital-vs-handwritten-notes-learning-memory-retention', 'the-science-of-human-handwriting-why-randomness-is-key'],
+    content: `
+<h2>The Resurgence of Handwriting in Academic Curricula</h2>
+<p>With the rapid proliferation of generative AI tools that can compose essays and solve complex problem sets in seconds, many educators have found themselves struggling to verify student authorship. In response, schools and universities worldwide have increasingly revived a classic pedagogical requirement: <strong>handwritten homework and physical lab journals</strong>.</p>
+<p>While students often view manual copying as tedious, understanding why academic institutions enforce handwriting reveals both its educational purpose and practical workarounds.</p>
+
+<h2>1. The Cognitive Engagement Rationale</h2>
+<p>Neuroscience research from Princeton University and UCLA demonstrated that students who write notes by hand consistently outperform students who type notes on laptops on conceptual tests. When typing, students tend to transcribe words verbatim without deep processing. In contrast, physical writing forces the human brain to:</p>
+<ul>
+  <li>Synthesize and summarize core ideas in real time</li>
+  <li>Activate the brain's sensory-motor cortex through distinct stroke shapes</li>
+  <li>Create stronger associative memory pathways during study sessions</li>
+</ul>
+
+<h2>2. Anti-AI and Plagiarism Deterrence</h2>
+<p>Handwritten submissions introduce a physical barrier to instant copy-pasting. Teachers assume that even if a student generates text with AI, physically writing each word onto paper forces them to at least read and engage with the material. This acts as a basic deterrence mechanism against effortless submissions.</p>
+
+<h2>3. Balancing Academic Integrity and Productivity</h2>
+<p>For students managing heavy course loads across engineering, medicine, and humanities, copying 50 to 100 pages of practical files by hand each semester is a major time sink that detracts from actual exam preparation. Tools like our <a href="/">text to handwriting converter</a> provide a balanced middle ground:</p>
+<ol>
+  <li>Draft and refine your assignment solutions digitally, ensuring technical accuracy.</li>
+  <li>Format the document with realistic handwriting fonts, margins, and paper lines.</li>
+  <li>Review and read through the generated sheets before submission to ensure complete mastery of the material.</li>
+</ol>
+<p>Always ensure your submissions comply with your school's specific academic guidelines as outlined in our <a href="/disclaimer">academic disclaimer</a>.</p>
+    `
+  },
+  {
+    slug: 'how-to-create-realistic-handwritten-lab-records-and-practical-files',
+    title: 'How to Create Realistic Handwritten Lab Records & Practical Files',
+    description: 'Comprehensive guide to formatting physics, chemistry, and engineering lab records with title blocks, observation tables, and 300 DPI multi-page PDF exports.',
+    date: 'July 12, 2026',
+    readTime: '8 min read',
+    author: 'Text to Handwriting STEM Team',
+    category: 'Guides',
+    relatedSlugs: ['how-to-automate-100-pages-of-assignments', 'how-teachers-and-students-can-format-academic-notes'],
+    content: `
+<h2>The Lab File Burden</h2>
+<p>Every semester, engineering, physics, and chemistry students face the same exhausting task: compiling 40 to 80 pages of laboratory records. A standard lab file contains experiment titles, aim, apparatus, circuit diagrams, formulas, observation tables, calculations, and conclusions. Writing all of this manually is time-consuming and leaves little room to study for practical vivas.</p>
+<p>This guide demonstrates how to format presentation-ready practical files using automated handwriting tools without sacrificing realistic presentation.</p>
+
+<h2>Step 1: Standard Academic Cover Headers</h2>
+<p>Lab files require structured header blocks on every experiment page. Use our dedicated <a href="/assignment-formatter">assignment maker</a> to automatically generate clean top headers containing:</p>
+<ul>
+  <li><strong>Experiment Number & Title:</strong> (e.g. <em>Experiment 04: Determination of Young's Modulus</em>)</li>
+  <li><strong>Student Name & Roll Number:</strong> Placed in the top-right header box.</li>
+  <li><strong>Date of Conduction & Submission:</strong> Aligned with the notebook red margin.</li>
+</ul>
+
+<h2>Step 2: Formatting Observation Tables and Readings</h2>
+<p>Scientific data tables require clean columns for trial numbers, voltmeter/ammeter readings, and calculations. Use our built-in <strong>Table Generator</strong>:</p>
+<ol>
+  <li>Insert a table with 3 to 5 columns matching your experiment protocol.</li>
+  <li>Our engine renders the grid lines with natural hand-drawn irregularities and pen pressure.</li>
+  <li>Fill in trial values using neat print fonts like <em>Architects Daughter</em> or <em>Kalam</em> for maximum readability by lab instructors.</li>
+</ol>
+
+<h2>Step 3: Embedding Circuit Diagrams and Apparatus Sketches</h2>
+<p>Circuit schematics and titration apparatus setups should be prepared beforehand:</p>
+<ul>
+  <li>Draw your schematic cleanly on paper or export a clean vector diagram.</li>
+  <li>Use the <strong>Upload Diagram</strong> feature in the converter to insert the graphic directly into the apparatus section.</li>
+  <li>Drag to resize and position the diagram alongside your written procedure.</li>
+</ul>
+
+<h2>Step 4: Batch Exporting with 300 DPI Quality</h2>
+<p>Once all experiments are compiled, use the <a href="/bulk-generator">bulk generator</a> to compile all pages into a unified, high-resolution PDF at 300 DPI. Print double-sided on quality off-white A4 paper and bind into your standard practical file folder.</p>
+    `
+  },
+  {
+    slug: 'complete-guide-to-handwriting-jitter-and-baseline-drift',
+    title: 'The Complete Guide to Handwriting Jitter, Baseline Drift & Slant Settings',
+    description: 'Deep dive into the parameters of our realism engine. Learn the exact slider settings to mimic fast note-taking, neat handwriting, and casual script.',
+    date: 'July 14, 2026',
+    readTime: '7 min read',
+    author: 'Text to Handwriting Design',
+    category: 'Design',
+    relatedSlugs: ['the-science-of-human-handwriting-why-randomness-is-key', 'best-handwriting-fonts-2026-guide'],
+    content: `
+<h2>Mastering the Realism Controls</h2>
+<p>The difference between a digital handwriting document that looks obviously artificial and one that passes scrutiny lies entirely in the <strong>Realism Panel</strong> settings. Our engine provides granular controls over individual character geometry, angle deviations, and baseline fluctuations.</p>
+<p>Here is an in-depth breakdown of what each slider does, accompanied by proven presets for different handwriting styles.</p>
+
+<h2>1. Slant & Character Rotation Jitter</h2>
+<p>When writing quickly, the angle of the pen changes naturally between the beginning and end of a sentence. Our slant jitter control rotates individual letters around their center of mass.</p>
+<ul>
+  <li><strong>0.0x (Disabled):</strong> Letters remain strictly perpendicular. Looks digital and uniform.</li>
+  <li><strong>0.5x - 0.8x (Neat Student):</strong> Subtle rotation within &plusmn;1.5&deg;. Recommended for lab reports and formal assignments.</li>
+  <li><strong>1.0x - 1.4x (Fast Note-Taker):</strong> Natural rotation within &plusmn;3.5&deg;. Ideal for study notes, lecture summaries, and informal journals.</li>
+</ul>
+
+<h2>2. Baseline Drift & Vertical Jitter</h2>
+<p>Human hands do not maintain a laser-straight horizontal line. As a writer's arm pivots, words naturally drift slightly above or below the ruling.</p>
+<ul>
+  <li><strong>Vertical Jitter:</strong> Adds micro-displacements (0.5px to 1.5px) to individual letters. Prevents the flat horizontal line that screams "computer font".</li>
+  <li><strong>Baseline Drift:</strong> Causes the entire sentence to gently wave or slope upward/downward across the page width.</li>
+</ul>
+
+<h2>3. Ink Pressure & Opacity Modulation</h2>
+<p>Real pen tips lay down different amounts of ink as pressure changes during stroke transitions. Enabling pressure variation modulates opacity between 85% and 100%, replicating the organic depth of ballpoint and fountain pens.</p>
+
+<h2>Recommended Realism Presets</h2>
+<table class="w-full text-left text-xs border border-hairline rounded-lg mt-4">
+  <thead>
+    <tr class="bg-canvas-soft-2 border-b border-hairline text-primary font-mono uppercase">
+      <th class="p-2.5">Preset Name</th>
+      <th class="p-2.5">Font</th>
+      <th class="p-2.5">Slant Jitter</th>
+      <th class="p-2.5">Vertical Jitter</th>
+      <th class="p-2.5">Pressure</th>
+    </tr>
+  </thead>
+  <tbody class="divide-y divide-hairline">
+    <tr>
+      <td class="p-2.5 font-semibold text-primary">Academic Standard</td>
+      <td class="p-2.5 text-mute">Architects Daughter</td>
+      <td class="p-2.5 font-mono">0.6x</td>
+      <td class="p-2.5 font-mono">0.8px</td>
+      <td class="p-2.5 text-green-500 font-bold">Enabled</td>
+    </tr>
+    <tr>
+      <td class="p-2.5 font-semibold text-primary">Casual Lecture Notes</td>
+      <td class="p-2.5 text-mute">Caveat</td>
+      <td class="p-2.5 font-mono">1.2x</td>
+      <td class="p-2.5 font-mono">1.5px</td>
+      <td class="p-2.5 text-green-500 font-bold">Enabled</td>
+    </tr>
+    <tr>
+      <td class="p-2.5 font-semibold text-primary">Formal Letter Script</td>
+      <td class="p-2.5 text-mute">Dancing Script</td>
+      <td class="p-2.5 font-mono">0.4x</td>
+      <td class="p-2.5 font-mono">0.5px</td>
+      <td class="p-2.5 text-green-500 font-bold">Enabled</td>
+    </tr>
+  </tbody>
+</table>
+<p class="mt-4">Test these settings live in our <a href="/">text to handwriting converter</a> or preview fonts on our <a href="/handwriting-font-preview">font preview page</a>.</p>
+    `
+  },
+  {
+    slug: 'how-to-batch-convert-multiple-assignments-with-csv',
+    title: 'How to Batch Convert Multiple Homework Files Using CSV and Web Workers',
+    description: 'Tutorial on using the bulk generator with CSV spreadsheets. Convert dozens of student notes or multi-subject files in background threads with 1 click.',
+    date: 'July 16, 2026',
+    readTime: '6 min read',
+    author: 'Text to Handwriting Team',
+    category: 'Tutorials',
+    relatedSlugs: ['how-to-convert-long-notes-to-handwritten-pdf-bulk', 'how-to-automate-100-pages-of-assignments'],
+    content: `
+<h2>Scaling Your Handwriting Workflow</h2>
+<p>When managing multiple subjects or large assignment repositories, converting pages one by one in a browser tab is time-consuming. Our <a href="/bulk-generator">Bulk Handwriting Generator</a> offers automated multi-document queue processing that runs asynchronously in browser Web Workers without freezing your device.</p>
+<p>Here is how to set up bulk processing using CSV spreadsheets or text delimiters.</p>
+
+<h2>Method 1: Delimiter Separation (Fastest for Notes)</h2>
+<p>If your assignments are in plain text, separate each distinct page or question with the triple-equals delimiter:</p>
+<pre><code>===
+Experiment 1: Measurement of Viscosity
+Apparatus: Ostwald Viscometer, Stop Watch...
+===
+Experiment 2: Determination of Surface Tension
+Apparatus: Stalagmometer, Weighing Balance...
+===
+Experiment 3: Verification of Ohm's Law
+Apparatus: Voltmeter, Ammeter, Rheostat...</code></pre>
+<p>Paste the entire block into the Bulk Generator. The system will detect three distinct jobs and queue them for sequential processing.</p>
+
+<h2>Method 2: CSV Spreadsheet Upload</h2>
+<p>For class rosters, certificates, or structured question banks, create a simple CSV spreadsheet:</p>
+<ol>
+  <li>Create columns for <code>Title</code> and <code>Content</code> in Google Sheets or Excel.</li>
+  <li>Export the sheet as a standard <code>.csv</code> file.</li>
+  <li>Click <strong>Upload CSV</strong> in the Bulk Generator. The file is parsed instantly in your browser, generating individual handwriting pages for each row.</li>
+</ol>
+
+<h2>Background Rendering with Web Workers</h2>
+<p>Unlike basic web applications that freeze your browser tab while processing intensive canvas operations, our generator utilizes a background Web Worker pool. You can keep typing, switch tabs, or browse other articles while your 50-page document queue renders smoothly in the background.</p>
+
+<h2>Export Options: ZIP Archive vs Unified PDF</h2>
+<p>Once batch processing completes, choose your download format:</p>
+<ul>
+  <li><strong>Single Combined PDF:</strong> Merges all generated pages into a sequential multi-page PDF document, ready for immediate printing or digital submission.</li>
+  <li><strong>ZIP Archive of PNG Images:</strong> Packages every rendered page as an individual, lossless 300 DPI PNG image, convenient for inserting into presentations or word processors.</li>
+</ul>
+<p>Start batch processing today at the <a href="/bulk-generator">Bulk Handwriting Generator</a>.</p>
+    `
   }
 ];
 

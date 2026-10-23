@@ -1,0 +1,431 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ConverterApp from '../components/converter/ConverterApp';
+import AdSlot from '../components/common/AdSlot.astro';
+import RelatedTools from '../components/common/RelatedTools.astro';
+
+const idFaqs = [
+  {
+    q: 'Bagaimana cara kerja konverter teks ke tulisan tangan ini?',
+    a: 'Alat ini berjalan 100% langsung di browser Anda menggunakan HTML5 Canvas dan Web Workers. Sistem menerapkan mikro-variasi alami pada sudut kemiringan, tinggi baris, dan tekanan tinta pada setiap huruf untuk meniru tulisan tangan manusia asli.'
+  },
+  {
+    q: 'Apakah rumus matematika dan tabel memiliki latar belakang transparan?',
+    a: 'Ya. Rumus sains LaTeX (dirender dengan KaTeX) dan tabel bersketsa tangan memiliki latar belakang 100% transparan, sehingga garis-garis buku catatan tetap terlihat rapi dan alami di bawah tulisan.'
+  },
+  {
+    q: 'Dapatkah saya mencetak langsung di atas kertas buku tulis fisik saya?',
+    a: 'Tentu saja. Anda dapat menonaktifkan garis kertas pada panel ekspor, menyesuaikan jarak baris agar pas dengan garis buku tulis Anda, dan memasukkan lembaran kertas bergaris ke printer Anda.'
+  },
+  {
+    q: 'Apakah tugas atau data pribadi saya dikirimkan ke server?',
+    a: 'Tidak pernah. Semua proses komputasi berlangsung secara lokal di perangkat Anda. Tidak ada teks, rumus matematika, atau gambar yang dikirim atau disimpan di server mana pun.'
+  },
+  {
+    q: 'Resolusi apa yang sebaiknya saya pilih untuk hasil cetak terbaik?',
+    a: 'Kami menyarankan opsi 300 DPI (Kualitas 3x). Opsi ini menghasilkan garis tulisan tajam dan tekstur tinta otentik tanpa pikselasi pada kertas A4 standar.'
+  }
+];
+
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  'name': 'Konverter Teks ke Tulisan Tangan Online (Bahasa Indonesia)',
+  'operatingSystem': 'Semua browser web',
+  'applicationCategory': 'BrowserApplication',
+  'inLanguage': 'id',
+  'offers': {
+    '@type': 'Offer',
+    'price': '0',
+    'priceCurrency': 'IDR',
+    'availability': 'https://schema.org/InStock'
+  },
+  'description': 'Ubah teks ketik menjadi tulisan tangan asli gratis secara online. 20+ font realistis, buku bergaris, rumus matematika LaTeX transparan, dan unduh PDF 300 DPI.',
+  'url': 'https://texttohandwriting.me/id'
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  'mainEntity': idFaqs.map(faq => ({
+    '@type': 'Question',
+    'name': faq.q,
+    'acceptedAnswer': {
+      '@type': 'Answer',
+      'text': faq.a
+    }
+  }))
+};
+
+const pageSchema = {
+  '@graph': [appSchema, faqSchema]
+};
+
+const indonesianSample = `Halo! Selamat datang di Konverter Teks ke Tulisan Tangan.
+
+Ubah tugas sekolah, catatan kuliah, rangkuman, dan surat ketikan menjadi lembaran tulisan tangan asli.
+
+Fitur Unggulan:
+• Lebih dari 20 pilihan font tulisan tangan realistis (Architects Daughter, Kalam, Caveat)
+• Model kertas lengkap: Folio bergaris, buku tulis A4 dengan garis tepi merah, kotak-kotak matematika, dan polos
+• Efek tinta pulpen bolpoin, gel, dan pulpen cair dalam warna biru, hitam, dan merah
+• Rumus matematika sains LaTeX (KaTeX) dan tabel data berlatar 100% transparan
+• Ekspor resolusi tinggi 300 DPI siap cetak dalam format PDF dan PNG
+
+Ketik atau tempel teks Anda di sini, sesuaikan margin dan tingkat realisme, lalu unduh halaman tulisan tangan Anda siap cetak.`;
+---
+
+<BaseLayout
+  title="Konverter Teks ke Tulisan Tangan - Ubah Teks Ketik Jadi Tulisan Tangan Online"
+  description="Ubah teks ketikan menjadi tulisan tangan realistis online gratis. 20+ font caligrafi, kertas bergaris, rumus matematika transparan, dan unduh PDF 300 DPI."
+  canonicalUrl="https://texttohandwriting.me/id"
+  lang="id"
+  dir="ltr"
+  schema={pageSchema}
+  showHeroGradient={true}
+  activeTab="home"
+  fullWidth={true}
+>
+  <div class="space-y-6">
+
+    <!-- Header Utama -->
+    <header class="text-center max-w-4xl mx-auto pt-4 pb-2 px-4">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-hairline bg-canvas-soft text-[11px] font-mono text-mute mb-3">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>Mesin Lokal di Browser • Kualitas Cetak 300 DPI • Privasi Total Tanpa Server</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-primary leading-tight uppercase font-mono">
+        Konverter Teks ke Tulisan Tangan
+      </h1>
+      <p class="text-xs sm:text-sm text-body mt-2 max-w-2xl mx-auto leading-relaxed">
+        Ubah tugas dan catatan ketikan menjadi lembaran tulisan tangan alami dengan ketidakteraturan manusiawi dan unduh dalam resolusi tinggi 300 DPI.
+      </p>
+    </header>
+
+    <!-- Ad Slot: Header Leaderboard -->
+    <AdSlot slotId="header-leaderboard" size="leaderboard" />
+
+    <!-- Aplikasi Studio Konverter -->
+    <section class="w-full max-w-full pb-8" aria-label="Studio Konverter Tulisan Tangan">
+      <ConverterApp client:load lang="id" defaultFont="Architects Daughter" defaultPaper="single-ruled" initialText={indonesianSample} />
+    </section>
+
+    <!-- Ad Slot: In-Content Mid -->
+    <section class="max-w-5xl mx-auto px-4 py-2" aria-label="Iklan">
+      <AdSlot slotId="content-mid" size="in-content" />
+    </section>
+
+    <!-- Konten SEO Terstruktur (10 Bagian Mendalam) -->
+    <div class="max-w-4xl mx-auto py-12 px-4 border-t border-hairline space-y-12 text-body text-xs md:text-sm leading-relaxed">
+
+      <!-- Bagian 1 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">01.</span> Mengapa Tulisan Tangan Tetap Berharga di Era Kecerdasan Buatan
+        </h2>
+        <p>
+          Di era yang serba otomatis dan dipenuhi teks ketikan komputer yang kaku, tulisan tangan membawa nilai personal yang tak tergantikan. Catatan kuliah, tugas sekolah, surat pribadi, atau jurnal yang ditulis tangan menunjukkan perhatian, niat, dan sentuhan manusiawi yang hangat. Penelitian ilmiah dalam psikologi kognitif membuktikan bahwa pembaca merasakan teks tulisan tangan lebih autentik, berkesan, dan dapat dipercaya.
+        </p>
+        <p>
+          Namun, menyalin puluhan halaman tugas secara manual tentu melelahkan dan sering menimbulkan kram tangan serta coretan tinta. <strong>Konverter Teks ke Tulisan Tangan</strong> kami memadukan kecepatan mengetik dengan kehangatan estetika lembaran kertas analitik. Melalui teknologi HTML5 Canvas dan Web Workers, teks Anda langsung disulap menjadi tulisan tangan alami dalam sekejap.
+        </p>
+        <p>
+          Baik Anda seorang siswa yang mengumpulkan tugas makalah, guru yang merancang lembar kerja latihan, maupun seseorang yang ingin mengirimkan surat penuh kehangatan, studio ini memberikan kendali penuh atas jenis huruf, pias margin, pola garis, dan warna tinta pulpen.
+        </p>
+      </section>
+
+      <!-- Bagian 2 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">02.</span> Sains di Balik Realisme Kaligrafi: Cara Kerja Mesin Kami
+        </h2>
+        <p>
+          Konverter sederhana pada umumnya mudah dikenali kepalsuannya karena sekadar mengganti jenis huruf: setiap huruf "a" atau "e" selalu identik sempurna, baris tulisan lurus tanpa variasi, dan ketebalan tinta sama rata. Otak manusia langsung mendeteksi keseragaman mekanis tersebut.
+        </p>
+        <p>
+          Sebaliknya, tulisan tangan manusia asli dipengaruhi oleh mikro-variasi fisik dan neuromuskular. Mesin kami meniru empat prinsip alami tulisan tangan:
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+          <div class="border border-hairline bg-canvas p-4 rounded-lg space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary">1. Variasi Sudut Huruf (Jitter Kemiringan)</h3>
+            <p class="text-xs text-mute">
+              Sudut pergelangan tangan bergeser tipis saat bergerak di atas kertas. Kami menerapkan rotasi dinamis antara <strong>&plusmn;2&deg; hingga &plusmn;4&deg;</strong> pada tiap karakter untuk memecah kekakuan digital dengan tetap menjaga keterbacaan.
+            </p>
+          </div>
+          <div class="border border-hairline bg-canvas p-4 rounded-lg space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary">2. Fluktuasi Garis Dasar (Baseline Drift)</h3>
+            <p class="text-xs text-mute">
+              Saat menulis di buku tulis bergaris, kata-kata mengambang atau turun sedikit relatif terhadap garis panduan. Kami menambahkan pergeseran vertikal acak <strong>0.5px hingga 1.8px</strong> per karakter.
+            </p>
+          </div>
+          <div class="border border-hairline bg-canvas p-4 rounded-lg space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary">3. Tekanan dan Kepekatan Tinta Alami</h3>
+            <p class="text-xs text-mute">
+              Kecepatan goresan pulpen mengubah volume tinta yang terserap kertas. Kami memodulasi transparansi antara <strong>85% hingga 100%</strong> untuk meniru goresan pulpen gel dan bolpoin asli.
+            </p>
+          </div>
+          <div class="border border-hairline bg-canvas p-4 rounded-lg space-y-2">
+            <h3 class="font-mono font-bold text-xs uppercase text-primary">4. Seed Acak Deterministik</h3>
+            <p class="text-xs text-mute">
+              Mesin kami didukung nomor seed matematika khusus. Ketika Anda memperbarui teks atau membuat halaman baru, susunan variasi dan ketidaksempurnaan alami tetap konsisten.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bagian 3 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">03.</span> Panduan Langkah Demi Langkah: Membuat Tulisan Tangan Realistis
+        </h2>
+        <p>Membuat dokumen tulisan tangan berkualitas tinggi hanya membutuhkan waktu kurang dari 2 menit:</p>
+        <ol class="list-decimal pl-5 space-y-3">
+          <li>
+            <strong>Masukkan atau Impor Teks:</strong> Ketik langsung di editor kanvas, tempel teks Anda, atau gunakan tombol <em>Impor PDF</em> untuk mengekstrak isi materi kuliah tanpa repot menyalin.
+          </li>
+          <li>
+            <strong>Pilih Font Tulisan Tangan yang Sesuai:</strong> Pilih dari 20+ koleksi font kami atau unggah font Anda sendiri (<code>.ttf</code> / <code>.otf</code>). Gunakan font akademis seperti <em>Architects Daughter</em> atau <em>Kalam</em> untuk tugas, atau gaya sambung seperti <em>Dancing Script</em> untuk surat.
+          </li>
+          <li>
+            <strong>Atur Kertas dan Jarak Baris:</strong> Pilih jenis kertas: <em>Buku Folio Bergaris</em> dengan margin merah samping, kertas kuning, atau milimeter blok. Sesuaikan jarak baris (line height) agar teks bertumpu pas di atas garis.
+          </li>
+          <li>
+            <strong>Tentukan Tinta dan Warna Pulpen:</strong> Pilih antara Biru Royal, Biru Tua, Hitam Bolpoin, atau Merah Koreksi. Anda juga dapat menentukan kode warna Hex khusus.
+          </li>
+          <li>
+            <strong>Sisipkan Rumus LaTeX dan Tabel:</strong> Tambahkan formula matematika rumit dan tabel data dengan latar transparan penuh tanpa kotak putih penutup garis.
+          </li>
+          <li>
+            <strong>Gunakan Pemisah Halaman:</strong> Untuk dokumen panjang, masukkan kode <code>---page break---</code> di mana pun Anda ingin memulai lembar baru secara rapi.
+          </li>
+          <li>
+            <strong>Ekspor dengan Resolusi 300 DPI:</strong> Pilih format PNG, berkas arsip ZIP, atau dokumen PDF lengkap, atur ke <strong>300 DPI (Kualitas 3x)</strong> dan unduh hasilnya.
+          </li>
+        </ol>
+      </section>
+
+      <!-- Bagian 4 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">04.</span> Matriks Perbandingan Font Tulisan Tangan
+        </h2>
+        <p>
+          Pemilihan font yang tepat sangat menentukan keaslian tampilan dokumen Anda:
+        </p>
+        <div class="overflow-x-auto border border-hairline rounded-lg">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-canvas-soft-2 border-b border-hairline text-primary font-mono uppercase">
+                <th class="p-3">Nama Font</th>
+                <th class="p-3">Gaya Tulisan</th>
+                <th class="p-3">Penggunaan Terbaik</th>
+                <th class="p-3">Jarak Baris Ideal</th>
+                <th class="p-3">Keterbacaan</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-hairline">
+              <tr>
+                <td class="p-3 font-semibold text-primary">Architects Daughter</td>
+                <td class="p-3 text-mute">Cetak Huruf Arsitek</td>
+                <td class="p-3">Tugas IPA, Laporan Teknik, Rangkuman Rumus</td>
+                <td class="p-3 font-mono">30px - 32px</td>
+                <td class="p-3 text-green-500 font-bold">10 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Kalam</td>
+                <td class="p-3 text-mute">Goresan Pulpen Kasual</td>
+                <td class="p-3">Catatan Sekolah Harian, Makalah, Esai</td>
+                <td class="p-3 font-mono">28px - 30px</td>
+                <td class="p-3 text-green-500 font-bold">9.5 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Patrick Hand</td>
+                <td class="p-3 text-mute">Huruf Bulat Hangat</td>
+                <td class="p-3">Rangkuman Materi Teori, Catatan Belajar</td>
+                <td class="p-3 font-mono">28px - 32px</td>
+                <td class="p-3 text-green-500 font-bold">9 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Dancing Script</td>
+                <td class="p-3 text-mute">Tegak Bersambung Alami</td>
+                <td class="p-3">Surat Pribadi, Kartu Ucapan, Puisi</td>
+                <td class="p-3 font-mono">32px - 36px</td>
+                <td class="p-3 text-yellow-500 font-bold">8 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Sacramento</td>
+                <td class="p-3 text-mute">Kaligrafi Elegan Tipis</td>
+                <td class="p-3">Kartu Undangan, Kutipan Puitis, Header</td>
+                <td class="p-3 font-mono">30px - 34px</td>
+                <td class="p-3 text-yellow-500 font-bold">8 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Alex Brush</td>
+                <td class="p-3 text-mute">Tanda Tangan Klasik</td>
+                <td class="p-3">Tanda Tangan Digital, Sertifikat, Formulir</td>
+                <td class="p-3 font-mono">34px - 38px</td>
+                <td class="p-3 text-yellow-500 font-bold">7.5 / 10</td>
+              </tr>
+              <tr>
+                <td class="p-3 font-semibold text-primary">Caveat</td>
+                <td class="p-3 text-mute">Spidol Ringan Cepat</td>
+                <td class="p-3">Daftar Tugas Harian, Catatan Cepat Rapat</td>
+                <td class="p-3 font-mono">28px - 32px</td>
+                <td class="p-3 text-green-500 font-bold">8.5 / 10</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Bagian 5 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">05.</span> Kalibrasi Pola Garis Kertas dan Penjajaran Margin
+        </h2>
+        <p>
+          Kesalahan umum pada konverter teks ke tulisan tangan biasa adalah huruf yang melayang tanpa bertumpu pada garis. Pada buku tulis asli, badan huruf kecil tepat menempel pada garis dasar, sedangkan ekor huruf (seperti "g", "j", "p", "q", "y") meluncur melewati garis ke bawah.
+        </p>
+        <p>Aplikasi kami menyediakan pengaturan presisi milimeter:</p>
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>Posisi Vertikal Garis Dasar:</strong> Mengatur tinggi baris awal sehingga seluruh baris teks tepat bertumpu di atas garis cetak.</li>
+          <li><strong>Jarak Antar Baris:</strong> Buku tulis standar berjarak 7–8 mm (28–32px). Kontrol ini menjaga teks tidak bergeser hingga bagian bawah halaman.</li>
+          <li><strong>Garis Tepi Merah:</strong> Membatasi awal tulisan di sebelah kanan garis margin vertikal, memberi ruang untuk penomoran nomor soal.</li>
+          <li><strong>Unggah Kertas Buku Sendiri:</strong> Foto lembar kosong dari buku catatan asli Anda, unggah sebagai latar belakang, dan tulis langsung di atasnya.</li>
+        </ul>
+      </section>
+
+      <!-- Bagian 6 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">06.</span> Panduan Cetak Fisik: 100% Realistis di Atas Kertas
+        </h2>
+        <p>
+          Untuk mencetak hasil konversi agar benar-benar tampak seperti ditulis dengan tangan, terapkan 4 tips berikut:
+        </p>
+        <div class="space-y-3">
+          <div class="border-l-2 border-link pl-4 space-y-1">
+            <h3 class="font-bold text-primary font-mono text-xs">Aturan 1: Ekspor Selalu pada 300 DPI (Kualitas 3x)</h3>
+            <p class="text-xs text-mute">
+              Layar ponsel dan monitor menggunakan 72–96 DPI, sedangkan mesin cetak memerlukan 300–600 DPI. Ekspor beresolusi 300 DPI memastikan tepi huruf tajam dan butiran tinta tampak hidup tanpa buram.
+            </p>
+          </div>
+          <div class="border-l-2 border-link pl-4 space-y-1">
+            <h3 class="font-bold text-primary font-mono text-xs">Aturan 2: Cetak pada Skala 100% (Ukuran Asli)</h3>
+            <p class="text-xs text-mute">
+              Pada menu cetak pembaca PDF, jangan pilih opsi "Fit to Printable Area". Fungsi tersebut akan mengecilkan halaman sebesar 4% hingga 7% dan membuat baris teks tidak selaras dengan garis buku. Pilih selalu <strong>Ukuran Sebenarnya / 100%</strong>.
+            </p>
+          </div>
+          <div class="border-l-2 border-link pl-4 space-y-1">
+            <h3 class="font-bold text-primary font-mono text-xs">Aturan 3: Cetak Langsung di Kertas Buku Asli</h3>
+            <p class="text-xs text-mute">
+              Untuk hasil paling realistis, cetak langsung pada lembaran yang Anda robek dari buku tulis Anda. Matikan garis kertas pada pengaturan ekspor, dan masukkan lembaran bergaris asli ke baki printer Anda.
+            </p>
+          </div>
+          <div class="border-l-2 border-link pl-4 space-y-1">
+            <h3 class="font-bold text-primary font-mono text-xs">Aturan 4: Gunakan Kertas Berwarna Krem atau Gading</h3>
+            <p class="text-xs text-mute">
+              Kertas HVS putih murni 80g terlihat terlalu kontras. Kertas berserat alami atau bernuansa gading memberikan nuansa hangat alami layaknya buku tulis sekolah yang sebenarnya.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bagian 7 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">07.</span> Rumus Matematika LaTeX & Tabel Transparan
+        </h2>
+        <p>
+          Tugas ilmiah dan teknik membutuhkan penulisan persamaan rumit serta tabel data. Aplikasi kami memberikan dukungan penuh:
+        </p>
+        <ul class="list-disc pl-5 space-y-2">
+          <li>
+            <strong>Dukungan KaTeX LaTeX Penuh:</strong> Tulis rumus dengan sintaks LaTeX standar (seperti <code>\int_&#123;0&#125;^&#123;\infty&#125; e^&#123;-x^2&#125; dx = \frac&#123;\sqrt&#123;\pi&#125;&#125;&#123;2&#125;</code>). Seluruh formula dirender dengan latar transparan murni tanpa kotak putih yang menutupi garis buku.
+          </li>
+          <li>
+            <strong>Tabel Sketsa Tangan:</strong> Buat tabel dengan garis sketsa tangan yang tampak alami berbaur dengan tulisan catatan Anda.
+          </li>
+          <li>
+            <strong>Sisipkan Diagram & Gambar:</strong> Unggah gambar rangkaian listrik, molekul kimia, atau grafik dan atur ukurannya langsung di halaman.
+          </li>
+        </ul>
+      </section>
+
+      <!-- Bagian 8 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">08.</span> Pemrosesan Cepat dengan Generator Massal (Bulk Generator)
+        </h2>
+        <p>
+          Untuk dokumen tugas yang sangat panjang, memproses halaman satu per satu memakan waktu. Alat <a href="/bulk-generator" class="text-link underline hover:text-primary">Generator Massal (Bulk)</a> kami mempermudah konversi multi-halaman:
+        </p>
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>Pemisah Delimiter:</strong> Pisahkan halaman dengan tanda <code>===</code> dalam satu kotak input untuk mengonversi berkas panjang sekaligus.</li>
+          <li><strong>Unggah File CSV:</strong> Muat berkas CSV berisi daftar soal atau materi untuk dikonversi menjadi lembaran terpisah.</li>
+          <li><strong>Antrean Web Workers Cepat:</strong> Proses render berjalan lancar di latar belakang tanpa membuat browser Anda lambat atau macet.</li>
+          <li><strong>Ekspor Dokumen Lengkap:</strong> Unduh seluruh halaman sekaligus dalam satu berkas PDF gabungan atau arsip ZIP berisi berkas gambar berurutan.</li>
+        </ul>
+      </section>
+
+      <!-- Bagian 9 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">09.</span> Privasi Total di Browser: Tanpa Server & Bebas Risiko
+        </h2>
+        <p>
+          Keamanan dan kerahasiaan data Anda adalah prioritas utama kami. Alat ini beroperasi dengan <strong>arsitektur 100% sisi klien</strong>:
+        </p>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li><strong>Tanpa Unggah ke Server:</strong> Semua proses penggambaran kanvas, perenderan rumus, dan pembuatan PDF terjadi di sandbox peramban Anda.</li>
+          <li><strong>Data Tetap di Perangkat:</strong> Teks tugas, tanda tangan, dan file gambar Anda tidak pernah dikirimkan atau disimpan di server mana pun.</li>
+          <li><strong>Dapat Digunakan Secara Offline:</strong> Setelah situs terbuka, seluruh fungsi dapat digunakan bahkan jika koneksi internet Anda terputus.</li>
+        </ul>
+      </section>
+
+      <!-- Bagian 10 -->
+      <section class="space-y-4">
+        <h2 class="text-base md:text-lg font-bold text-primary font-mono uppercase tracking-tight flex items-center gap-2">
+          <span class="text-link">10.</span> Pedoman Etika & Integritas Akademik
+        </h2>
+        <p>
+          Konverter ini dirancang untuk membantu produktivitas belajar, estetika presentasi tugas, desain kartu ucapan, dan eksplorasi visual. Harap gunakan secara bijak:
+        </p>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li>Gunakan alat ini untuk menghemat waktu penulisan ulang catatan pribadi dan merapikan presentasi dokumen.</li>
+          <li><strong>Jangan</strong> gunakan alat ini untuk melanggar aturan penilaian akademik yang secara khusus mewajibkan latihan menulis tangan manual secara langsung di kelas.</li>
+          <li>Selalu hormati panduan institusi pendidikan Anda. Baca selengkapnya di <a href="/disclaimer" class="text-link underline hover:text-primary">halaman sanggahan akademik</a> kami.</li>
+        </ul>
+      </section>
+
+      <!-- Pertanyaan yang Sering Diajukan (FAQ) -->
+      <section class="pt-8 border-t border-hairline space-y-6">
+        <div class="text-center space-y-1">
+          <h2 class="text-lg md:text-xl font-bold tracking-tight text-primary uppercase font-mono">Pertanyaan yang Sering Diajukan (FAQ)</h2>
+          <p class="text-xs text-mute font-mono">Jawaban lengkap seputar realisme tulisan, ekspor dokumen PDF, dan tips pencetakan.</p>
+        </div>
+        <div class="space-y-3">
+          {idFaqs.map(faq => (
+            <details class="group border border-hairline bg-canvas rounded-lg transition-all [&_summary::-webkit-details-marker]:hidden">
+              <summary class="flex justify-between items-center font-mono font-semibold text-xs text-primary p-4 cursor-pointer select-none">
+                <span>{faq.q}</span>
+                <span class="text-mute group-open:rotate-180 transition-transform font-bold text-xs leading-none">v</span>
+              </summary>
+              <div class="px-4 pb-4 pt-0 text-xs text-body leading-relaxed border-t border-hairline/50 mt-1 pt-2">
+                <p>{faq.a}</p>
+              </div>
+            </details>
+          ))}
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Link Internal Alat Terkait -->
+    <RelatedTools current="/id" />
+
+    <!-- Ad Slot: Footer Leaderboard -->
+    <AdSlot slotId="footer-leaderboard" size="leaderboard" />
+
+  </div>
+</BaseLayout>
