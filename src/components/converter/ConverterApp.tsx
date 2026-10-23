@@ -738,7 +738,7 @@ export default function ConverterApp({
     reader.readAsArrayBuffer(file);
   };
 
-  // Preload selected fonts programmatically and fetch buffer to ensure instant render in worker
+  // Preload selected fonts programmatically to ensure instant render
   useEffect(() => {
     // 1. Reset baseline offset to font's default so it aligns on the line automatically
     setBaselineOffset(getDefaultBaselineOffset(fontFamily));
@@ -750,19 +750,6 @@ export default function ConverterApp({
     document.fonts.load(`1em "${fontFamily}"`).then(() => {
       triggerRender();
     });
-
-    // 3. Prefetch for Web Worker
-    fetch(font.path)
-      .then(res => {
-        if (!res.ok) throw new Error('Failed to fetch font');
-        return res.arrayBuffer();
-      })
-      .then(buffer => {
-        setFontBuffer(buffer);
-      })
-      .catch(err => {
-        console.error('Error prefetching font buffer:', err);
-      });
   }, [fontFamily]);
 
   const workerRef = useRef<Worker | null>(null);

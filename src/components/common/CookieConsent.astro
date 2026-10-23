@@ -48,10 +48,10 @@
       // localStorage unavailable or restricted
     }
     if (!consent) {
-      // Show the banner with a slight delay
+      // Show the banner after page settlement
       setTimeout(() => {
         banner.classList.remove('translate-y-12', 'opacity-0', 'pointer-events-none');
-      }, 1000);
+      }, 2500);
     }
 
     acceptBtn.addEventListener('click', () => {
