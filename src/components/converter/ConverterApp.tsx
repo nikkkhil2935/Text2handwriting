@@ -5,9 +5,8 @@ import {
   Bold, Italic, Underline, List, ListOrdered, AlignLeft, AlignCenter, AlignRight,
   Indent, Outdent, Maximize2, Minimize2, Copy, Shuffle, FileUp, ChevronLeft, ChevronRight, X
 } from 'lucide-react';
-import katex from 'katex';
 import { FONTS, CATEGORIES, getFontsByCategory, getDefaultBaselineOffset, resolveFontFamily } from '../../lib/fonts';
-import { createPdfFromImages, createZipFromImages, downloadBlob } from '../../lib/exporter';
+import { loadKatex } from '../../lib/katex-loader';
 import { getTranslation, SUPPORTED_LANGUAGES } from '../../lib/i18n';
 
 // Self-hosted PDF.js loader — bundled with the app instead of a CDN script.
@@ -199,11 +198,19 @@ const FormulaDisplay: React.FC<{ latexSrc: string; inkColor: string }> = ({ late
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!ref.current) return;
-    try {
-      katex.render(latexSrc, ref.current, { throwOnError: false, displayMode: true });
-    } catch {
-      if (ref.current) ref.current.textContent = latexSrc;
-    }
+    let isMounted = true;
+    loadKatex().then(katex => {
+      if (isMounted && ref.current) {
+        try {
+          katex.render(latexSrc, ref.current, { throwOnError: false, displayMode: true });
+        } catch {
+          if (ref.current) ref.current.textContent = latexSrc;
+        }
+      }
+    }).catch(() => {
+      if (isMounted && ref.current) ref.current.textContent = latexSrc;
+    });
+    return () => { isMounted = false; };
   }, [latexSrc]);
   return (
     <div
@@ -266,6 +273,7 @@ const latexToInlineText = (latex: string) => {
 };
 
 const renderLatexToDataUrl = async (latex: string, inkColor: string): Promise<string> => {
+  const katex = await loadKatex();
   return new Promise((resolve) => {
     try {
       if (typeof window === 'undefined') {
@@ -1252,6 +1260,7 @@ export default function ConverterApp({
         return;
       }
 
+      const { createZipFromImages, downloadBlob } = await import('../../lib/exporter');
       const zipBlob = await createZipFromImages(buffers, 'handwritten-note');
       downloadBlob(zipBlob, 'handwritten-notes.zip');
       showToast('Downloaded ZIP successfully!');
@@ -1270,6 +1279,7 @@ export default function ConverterApp({
         return;
       }
 
+      const { createPdfFromImages, downloadBlob } = await import('../../lib/exporter');
       const pdfBytes = await createPdfFromImages(buffers, exportPaper);
       const pdfBlob = new Blob([pdfBytes as any], { type: 'application/pdf' });
       downloadBlob(pdfBlob, 'handwritten-document.pdf');
@@ -1765,6 +1775,7 @@ export default function ConverterApp({
                 const newLang = e.target.value;
                 setCurrentLang(newLang);
               }}
+              aria-label={t.selectLanguage || "Select Converter Language"}
               className="bg-transparent border-none text-[11px] font-mono text-primary font-bold cursor-pointer outline-none focus:ring-0"
               title={t.selectLanguage}
             >
@@ -1779,6 +1790,7 @@ export default function ConverterApp({
           {/* Randomize Realism */}
           <button
             onClick={randomizeRealism}
+            aria-label={t.randomizeTitle || "Randomize Realism settings"}
             className="btn-secondary h-8 px-2.5 text-[11px] flex items-center gap-1.5 cursor-pointer font-medium"
             title={t.randomizeTitle}
           >
@@ -1789,6 +1801,7 @@ export default function ConverterApp({
           {/* Copy Text */}
           <button
             onClick={copyRawText}
+            aria-label={t.copyTextTitle || "Copy raw text"}
             className="btn-secondary h-8 px-2.5 text-[11px] flex items-center gap-1.5 cursor-pointer font-medium"
             title={t.copyTextTitle}
           >
@@ -1799,6 +1812,7 @@ export default function ConverterApp({
           {/* Clear Sheet */}
           <button
             onClick={clearSheetText}
+            aria-label={t.clearTextTitle || "Clear sheet text"}
             className="btn-secondary h-8 px-2 text-[11px] flex items-center gap-1 cursor-pointer text-mute hover:text-red-500"
             title={t.clearTextTitle}
           >
@@ -1811,6 +1825,7 @@ export default function ConverterApp({
           <select
             value={exportDpi}
             onChange={(e) => setExportDpi(e.target.value)}
+            aria-label="PDF Export Quality"
             className="input-field h-8 text-[11px] bg-canvas border border-hairline py-0 px-2 rounded-md outline-none cursor-pointer w-auto"
             title="PDF Export Quality / Resolution"
           >
@@ -1822,6 +1837,9 @@ export default function ConverterApp({
           {/* Primary Quick Download PDF */}
           <button
             onClick={handleDownloadPdf}
+            onMouseEnter={() => import('../../lib/exporter')}
+            onFocus={() => import('../../lib/exporter')}
+            aria-label={`${t.exportPdf} - ${t.exportPdfTitle || 'Download PDF Document'}`}
             disabled={rendering}
             className="btn-primary h-8 px-3.5 text-[11px] flex items-center gap-1.5 font-bold cursor-pointer shadow-xs disabled:opacity-50"
             title={t.exportPdfTitle}
@@ -1842,6 +1860,7 @@ export default function ConverterApp({
             <select
               value={fontFamily}
               onChange={(e) => setFontFamily(e.target.value)}
+              aria-label={t.handwritingStyle || 'Handwriting Style'}
               className="input-field h-8 bg-canvas text-xs font-mono py-1 px-2 border border-hairline rounded-md outline-none cursor-pointer min-w-0 w-full"
             >
               <optgroup label={t.standardFonts}>
@@ -2041,6 +2060,7 @@ export default function ConverterApp({
             <select
               value={paperStyle}
               onChange={(e) => setPaperStyle(e.target.value)}
+              aria-label={t.paperLines || 'Paper lines style'}
               className="input-field h-8 bg-canvas text-xs py-1 px-2 border border-hairline rounded-md outline-none cursor-pointer min-w-0 w-full"
             >
               <option value="plain">{t.paperPlain}</option>
@@ -2062,9 +2082,10 @@ export default function ConverterApp({
                 <button
                   key={color}
                   onClick={() => setInkColor(color)}
-                  className="w-4 h-4 rounded-full border border-hairline cursor-pointer relative flex items-center justify-center shrink-0"
+                  className="w-6 h-6 rounded-full border border-hairline cursor-pointer relative flex items-center justify-center shrink-0 hover:scale-105 transition-transform"
                   style={{ backgroundColor: color }}
                   title={color === '#0000ff' ? t.inkBlue : color === '#1c1917' ? t.inkBlack : t.inkRed}
+                  aria-label={color === '#0000ff' ? t.inkBlue : color === '#1c1917' ? t.inkBlack : t.inkRed}
                 >
                   {inkColor === color && (
                     <span className="w-1.5 h-1.5 bg-white rounded-full"></span>
@@ -2075,8 +2096,9 @@ export default function ConverterApp({
                 type="color"
                 value={inkColor}
                 onChange={(e) => setInkColor(e.target.value)}
-                className="w-5 h-5 rounded cursor-pointer border border-hairline p-0 bg-transparent shrink-0"
+                className="w-6 h-6 rounded cursor-pointer border border-hairline p-0 bg-transparent shrink-0"
                 title={t.customInk}
+                aria-label={t.customInk || 'Custom ink color'}
               />
             </div>
           </div>
@@ -2091,6 +2113,7 @@ export default function ConverterApp({
                 max="40"
                 value={fontSize}
                 onChange={(e) => setFontSize(parseInt(e.target.value))}
+                aria-label={`${t.size || 'Font size'}: ${fontSize}px`}
                 className="w-20 md:w-28 accent-primary bg-hairline h-1 rounded-lg cursor-pointer mt-1"
               />
             </div>
@@ -2184,7 +2207,8 @@ export default function ConverterApp({
                       value={headerLeft}
                       onChange={(e) => setHeaderLeft(e.target.value)}
                       placeholder={t.leftHeaderPlaceholder}
-                      className="w-1/3 bg-transparent border-none outline-none focus:outline-none focus:ring-0 text-left placeholder:text-gray-300 hover:border-dashed hover:border-gray-300 focus:bg-canvas-soft/30 p-1 font-mono text-[11px] pointer-events-auto"
+                      aria-label="Left Header"
+                      className="w-1/3 bg-transparent border-none outline-none focus:outline-none focus:ring-0 text-left placeholder:text-gray-300 hover:border-dashed hover:border-gray-300 focus:bg-canvas-soft/30 p-1 font-mono text-[11px] pointer-events-auto min-h-[28px]"
                       style={{
                         fontFamily: `"${fontFamily}", "Architects Daughter", sans-serif`,
                         fontSize: `${fontSize * 0.7 * scale}px`,
@@ -2197,7 +2221,8 @@ export default function ConverterApp({
                       value={headerCenter}
                       onChange={(e) => setHeaderCenter(e.target.value)}
                       placeholder={t.centerHeaderPlaceholder}
-                      className="w-1/3 bg-transparent border-none outline-none focus:outline-none focus:ring-0 text-center placeholder:text-gray-300 hover:border-dashed hover:border-gray-300 focus:bg-canvas-soft/30 p-1 font-mono text-[11px] pointer-events-auto"
+                      aria-label="Center Header"
+                      className="w-1/3 bg-transparent border-none outline-none focus:outline-none focus:ring-0 text-center placeholder:text-gray-300 hover:border-dashed hover:border-gray-300 focus:bg-canvas-soft/30 p-1 font-mono text-[11px] pointer-events-auto min-h-[28px]"
                       style={{
                         fontFamily: `"${fontFamily}", "Architects Daughter", sans-serif`,
                         fontSize: `${fontSize * 0.7 * scale}px`,
@@ -2210,7 +2235,8 @@ export default function ConverterApp({
                       value={headerRight}
                       onChange={(e) => setHeaderRight(e.target.value)}
                       placeholder={t.rightHeaderPlaceholder}
-                      className="w-1/3 bg-transparent border-none outline-none focus:outline-none focus:ring-0 text-right placeholder:text-gray-300 hover:border-dashed hover:border-gray-300 focus:bg-canvas-soft/30 p-1 font-mono text-[11px] pointer-events-auto"
+                      aria-label="Right Header"
+                      className="w-1/3 bg-transparent border-none outline-none focus:outline-none focus:ring-0 text-right placeholder:text-gray-300 hover:border-dashed hover:border-gray-300 focus:bg-canvas-soft/30 p-1 font-mono text-[11px] pointer-events-auto min-h-[28px]"
                       style={{
                         fontFamily: `"${fontFamily}", "Architects Daughter", sans-serif`,
                         fontSize: `${fontSize * 0.7 * scale}px`,
@@ -2347,7 +2373,8 @@ export default function ConverterApp({
                     value={footerLeft}
                     onChange={(e) => setFooterLeft(e.target.value)}
                     placeholder="Left Footer..."
-                    className="w-1/3 bg-transparent border-none outline-none focus:outline-none focus:ring-0 text-left placeholder:text-gray-300 hover:border-dashed hover:border-gray-300 focus:bg-canvas-soft/30 p-1 font-mono text-[11px] pointer-events-auto"
+                    aria-label="Left Footer"
+                    className="w-1/3 bg-transparent border-none outline-none focus:outline-none focus:ring-0 text-left placeholder:text-gray-300 hover:border-dashed hover:border-gray-300 focus:bg-canvas-soft/30 p-1 font-mono text-[11px] pointer-events-auto min-h-[28px]"
                     style={{
                       fontFamily: `"${fontFamily}", "Architects Daughter", sans-serif`,
                       fontSize: `${fontSize * 0.7 * scale}px`,
@@ -2360,7 +2387,8 @@ export default function ConverterApp({
                     value={footerCenter}
                     onChange={(e) => setFooterCenter(e.target.value)}
                     placeholder="Center Footer..."
-                    className="w-1/3 bg-transparent border-none outline-none focus:outline-none focus:ring-0 text-center placeholder:text-gray-300 hover:border-dashed hover:border-gray-300 focus:bg-canvas-soft/30 p-1 font-mono text-[11px] pointer-events-auto"
+                    aria-label="Center Footer"
+                    className="w-1/3 bg-transparent border-none outline-none focus:outline-none focus:ring-0 text-center placeholder:text-gray-300 hover:border-dashed hover:border-gray-300 focus:bg-canvas-soft/30 p-1 font-mono text-[11px] pointer-events-auto min-h-[28px]"
                     style={{
                       fontFamily: `"${fontFamily}", "Architects Daughter", sans-serif`,
                       fontSize: `${fontSize * 0.7 * scale}px`,
@@ -2373,7 +2401,8 @@ export default function ConverterApp({
                     value={footerRight}
                     onChange={(e) => setFooterRight(e.target.value)}
                     placeholder="Right Footer..."
-                    className="w-1/3 bg-transparent border-none outline-none focus:outline-none focus:ring-0 text-right placeholder:text-gray-300 hover:border-dashed hover:border-gray-300 focus:bg-canvas-soft/30 p-1 font-mono text-[11px] pointer-events-auto"
+                    aria-label="Right Footer"
+                    className="w-1/3 bg-transparent border-none outline-none focus:outline-none focus:ring-0 text-right placeholder:text-gray-300 hover:border-dashed hover:border-gray-300 focus:bg-canvas-soft/30 p-1 font-mono text-[11px] pointer-events-auto min-h-[28px]"
                     style={{
                       fontFamily: `"${fontFamily}", "Architects Daughter", sans-serif`,
                       fontSize: `${fontSize * 0.7 * scale}px`,
@@ -2630,6 +2659,7 @@ export default function ConverterApp({
                       max="15"
                       value={wordSpacing}
                       onChange={(e) => setWordSpacing(parseInt(e.target.value))}
+                      aria-label={`${t.wordSpacing || 'Word Spacing'}: ${wordSpacing}px`}
                       className="w-full accent-primary h-1 bg-hairline rounded-lg mt-1"
                     />
                   </div>
@@ -2644,6 +2674,7 @@ export default function ConverterApp({
                       max="10"
                       value={letterSpacing}
                       onChange={(e) => setLetterSpacing(parseInt(e.target.value))}
+                      aria-label={`${t.letterSpacing || 'Letter Spacing'}: ${letterSpacing}px`}
                       className="w-full accent-primary h-1 bg-hairline rounded-lg mt-1"
                     />
                   </div>
@@ -2661,6 +2692,7 @@ export default function ConverterApp({
                     step="0.05"
                     value={lineHeight}
                     onChange={(e) => setLineHeight(parseFloat(e.target.value))}
+                    aria-label={`${t.lineHeight || 'Line Height'}: ${lineHeight}x`}
                     className="w-full accent-primary h-1 bg-hairline rounded-lg mt-1"
                   />
                 </div>
@@ -2676,6 +2708,7 @@ export default function ConverterApp({
                     max="60"
                     value={gridSize}
                     onChange={(e) => setGridSize(parseInt(e.target.value))}
+                    aria-label={`${t.ruleGridSize || 'Rule Grid Size'}: ${gridSize}px`}
                     className="w-full accent-primary h-1 bg-hairline rounded-lg mt-1"
                   />
                 </div>
@@ -2692,6 +2725,7 @@ export default function ConverterApp({
                     step="1"
                     value={baselineOffset}
                     onChange={(e) => setBaselineOffset(parseInt(e.target.value))}
+                    aria-label={`${t.verticalPosition || 'Vertical Position'}: ${baselineOffset}px`}
                     className="w-full accent-primary h-1 bg-hairline rounded-lg mt-1"
                   />
                 </div>
@@ -2718,6 +2752,7 @@ export default function ConverterApp({
                     type="file"
                     accept=".ttf,.otf,.woff,.woff2"
                     onChange={handleFontUpload}
+                    aria-label={t.customFontUploadTitle || 'Upload custom handwriting font'}
                     className="text-[10px] file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[9px] file:font-mono file:bg-canvas-soft-2 file:text-body hover:file:bg-hairline w-full"
                   />
                   {customFonts.length > 0 && (
@@ -2766,6 +2801,7 @@ export default function ConverterApp({
                       step="0.1"
                       value={messiness}
                       onChange={(e) => setMessiness(parseFloat(e.target.value))}
+                      aria-label={`${t.overallMessiness || 'Overall Messiness'}: ${messiness}x`}
                       className="w-full accent-primary h-1 bg-hairline rounded-lg mt-1"
                     />
                   </div>
@@ -2781,6 +2817,7 @@ export default function ConverterApp({
                       step="0.1"
                       value={baselineDrift}
                       onChange={(e) => setBaselineDrift(parseFloat(e.target.value))}
+                      aria-label={`${t.baselineDrift || 'Baseline Drift'}: ${baselineDrift}px`}
                       className="w-full accent-primary h-1 bg-hairline rounded-lg mt-1"
                     />
                   </div>
@@ -2799,6 +2836,7 @@ export default function ConverterApp({
                         setVJitter(parseFloat(e.target.value));
                         setHJitter(parseFloat(e.target.value) / 2);
                       }}
+                      aria-label={`${t.characterJitter || 'Character Jitter'}: ${vJitter}px`}
                       className="w-full accent-primary h-1 bg-hairline rounded-lg mt-1"
                     />
                   </div>
@@ -2814,6 +2852,7 @@ export default function ConverterApp({
                       step="0.2"
                       value={rotation}
                       onChange={(e) => setRotation(parseFloat(e.target.value))}
+                      aria-label={`${t.letterRotation || 'Letter Rotation'}: ${rotation} degrees`}
                       className="w-full accent-primary h-1 bg-hairline rounded-lg mt-1"
                     />
                   </div>
@@ -2842,6 +2881,7 @@ export default function ConverterApp({
                       type="checkbox"
                       checked={smudge}
                       onChange={(e) => setSmudge(e.target.checked)}
+                      aria-label={t.smudgeOverlay || 'Smudge overlay effect'}
                       className="accent-primary w-4 h-4 cursor-pointer"
                     />
                   </div>
@@ -2871,6 +2911,7 @@ export default function ConverterApp({
                         type="checkbox"
                         checked={isAssignmentHeaderEnabled}
                         onChange={(e) => setIsAssignmentHeaderEnabled(e.target.checked)}
+                        aria-label={t.assignmentCoverHeader || 'Assignment Cover Header'}
                         className="accent-primary w-4 h-4 cursor-pointer"
                       />
                     </div>
@@ -2888,6 +2929,7 @@ export default function ConverterApp({
                                   setAssignmentFields(nextFields);
                                 }}
                                 placeholder="Field Label"
+                                aria-label="Field Label"
                                 className="font-bold bg-transparent border-b border-hairline focus:border-hairline-strong outline-none text-xs w-[60%] py-0.5 text-primary"
                               />
                               <div className="flex items-center gap-1">
@@ -2898,6 +2940,7 @@ export default function ConverterApp({
                                     nextFields[index] = { ...field, alignment: e.target.value as 'left' | 'right' };
                                     setAssignmentFields(nextFields);
                                   }}
+                                  aria-label={`${field.label || 'Field'} alignment`}
                                   className="bg-canvas border border-hairline rounded text-[9px] py-0.5 px-1 cursor-pointer outline-none text-body"
                                 >
                                   <option value="left">{t.left}</option>
@@ -2923,6 +2966,7 @@ export default function ConverterApp({
                                 setAssignmentFields(nextFields);
                               }}
                               placeholder={`Enter ${field.label || 'value'}...`}
+                              aria-label={`Enter ${field.label || 'value'}`}
                               className="input-field h-7 bg-canvas text-xs w-full"
                             />
                           </div>
@@ -2951,6 +2995,7 @@ export default function ConverterApp({
                       type="number"
                       value={margins.top}
                       onChange={(e) => setMargins(m => ({ ...m, top: Math.max(0, parseInt(e.target.value) || 0) }))}
+                      aria-label={t.marginTop || "Top Margin"}
                       className="input-field h-7 bg-canvas text-xs"
                     />
                   </div>
@@ -2960,6 +3005,7 @@ export default function ConverterApp({
                       type="number"
                       value={margins.bottom}
                       onChange={(e) => setMargins(m => ({ ...m, bottom: Math.max(0, parseInt(e.target.value) || 0) }))}
+                      aria-label={t.marginBottom || "Bottom Margin"}
                       className="input-field h-7 bg-canvas text-xs"
                     />
                   </div>
@@ -2969,6 +3015,7 @@ export default function ConverterApp({
                       type="number"
                       value={margins.left}
                       onChange={(e) => setMargins(m => ({ ...m, left: Math.max(0, parseInt(e.target.value) || 0) }))}
+                      aria-label={t.marginLeft || "Left Margin"}
                       className="input-field h-7 bg-canvas text-xs"
                     />
                   </div>
@@ -2978,6 +3025,7 @@ export default function ConverterApp({
                       type="number"
                       value={margins.right}
                       onChange={(e) => setMargins(m => ({ ...m, right: Math.max(0, parseInt(e.target.value) || 0) }))}
+                      aria-label={t.marginRight || "Right Margin"}
                       className="input-field h-7 bg-canvas text-xs"
                     />
                   </div>
@@ -2994,6 +3042,7 @@ export default function ConverterApp({
                     max="100"
                     value={lineMarginPadding}
                     onChange={(e) => setLineMarginPadding(parseInt(e.target.value) || 0)}
+                    aria-label={`${t.leftMarginPadding || "Left margin padding"}: ${lineMarginPadding}px`}
                     className="w-full accent-primary bg-hairline h-1 rounded-lg cursor-pointer"
                   />
                   <span className="text-[9px] text-mute">{t.leftMarginPaddingDesc}</span>
@@ -3009,6 +3058,7 @@ export default function ConverterApp({
                         value={headerLeft}
                         onChange={(e) => setHeaderLeft(e.target.value)}
                         placeholder="Name: ____"
+                        aria-label="Header Left text"
                         className="input-field h-8 bg-canvas text-xs mt-0.5"
                       />
                     </div>
@@ -3019,6 +3069,7 @@ export default function ConverterApp({
                         value={headerCenter}
                         onChange={(e) => setHeaderCenter(e.target.value)}
                         placeholder="Title"
+                        aria-label="Header Center text"
                         className="input-field h-8 bg-canvas text-xs mt-0.5"
                       />
                     </div>
@@ -3029,6 +3080,7 @@ export default function ConverterApp({
                         value={headerRight}
                         onChange={(e) => setHeaderRight(e.target.value)}
                         placeholder="Date: ____"
+                        aria-label="Header Right text"
                         className="input-field h-8 bg-canvas text-xs mt-0.5"
                       />
                     </div>
@@ -3040,6 +3092,7 @@ export default function ConverterApp({
                       type="checkbox"
                       checked={sameHeaderAllPages}
                       onChange={(e) => setSameHeaderAllPages(e.target.checked)}
+                      aria-label={t.sameHeaderAllPages || "Same header on all pages"}
                       className="accent-primary w-4 h-4 cursor-pointer"
                     />
                   </div>
@@ -3053,6 +3106,7 @@ export default function ConverterApp({
                         value={footerLeft}
                         onChange={(e) => setFooterLeft(e.target.value)}
                         placeholder=""
+                        aria-label="Footer Left text"
                         className="input-field h-8 bg-canvas text-xs mt-0.5"
                       />
                     </div>
@@ -3063,6 +3117,7 @@ export default function ConverterApp({
                         value={footerCenter}
                         onChange={(e) => setFooterCenter(e.target.value)}
                         placeholder=""
+                        aria-label="Footer Center text"
                         className="input-field h-8 bg-canvas text-xs mt-0.5"
                       />
                     </div>
@@ -3073,6 +3128,7 @@ export default function ConverterApp({
                         value={footerRight}
                         onChange={(e) => setFooterRight(e.target.value)}
                         placeholder="Page {page}"
+                        aria-label="Footer Right text"
                         className="input-field h-8 bg-canvas text-xs mt-0.5"
                       />
                     </div>
@@ -3104,6 +3160,7 @@ export default function ConverterApp({
                           type="file"
                           accept="image/*"
                           onChange={handleBgUpload}
+                          aria-label="Upload custom background image"
                           className="text-[10px] font-mono w-full"
                         />
                       </div>
@@ -3117,6 +3174,7 @@ export default function ConverterApp({
                       type="file"
                       accept="image/*"
                       onChange={handleBgUpload}
+                      aria-label="Upload custom ruled paper scan"
                       className="mt-2 text-[10px] w-full"
                     />
                   </div>
@@ -3151,6 +3209,7 @@ export default function ConverterApp({
                       value={newPresetName}
                       onChange={(e) => setNewPresetName(e.target.value)}
                       placeholder={t.presetNamePlaceholder}
+                      aria-label={t.presetNamePlaceholder || "Preset Name"}
                       className="input-field h-7 text-xs bg-canvas"
                     />
                     <button
@@ -3180,6 +3239,7 @@ export default function ConverterApp({
                 <select
                   value={exportDpi}
                   onChange={(e) => setExportDpi(e.target.value)}
+                  aria-label={t.dpiQuality || "Export DPI Quality"}
                   className="input-field h-7 text-xs bg-canvas mt-1 outline-none"
                 >
                   <option value="1.0">{t.dpiScreen}</option>
@@ -3192,6 +3252,7 @@ export default function ConverterApp({
                 <select
                   value={exportPaper}
                   onChange={(e) => setExportPaper(e.target.value as any)}
+                  aria-label={t.exportPaperSize || "Export Paper Size"}
                   className="input-field h-7 text-xs bg-canvas mt-1 outline-none"
                 >
                   <option value="a4">{t.pageA4}</option>
@@ -3205,6 +3266,8 @@ export default function ConverterApp({
               <button
                 disabled={pagesBuffers.length === 0}
                 onClick={handleDownloadImages}
+                onMouseEnter={() => import('../../lib/exporter')}
+                onFocus={() => import('../../lib/exporter')}
                 className="btn-secondary text-[11px] w-full py-1.5 cursor-pointer font-mono font-bold disabled:opacity-30 flex items-center justify-center"
               >
                 {t.zipPngs}
@@ -3212,6 +3275,8 @@ export default function ConverterApp({
               <button
                 disabled={pagesBuffers.length === 0}
                 onClick={handleDownloadPdf}
+                onMouseEnter={() => import('../../lib/exporter')}
+                onFocus={() => import('../../lib/exporter')}
                 className="btn-primary text-[11px] w-full py-1.5 cursor-pointer font-mono font-bold disabled:opacity-30 flex items-center justify-center"
               >
                 {t.pdfDoc}
@@ -3356,6 +3421,7 @@ export default function ConverterApp({
                       );
                       setTableCells(newCells);
                     }}
+                    aria-label={t.tableRows || "Table Rows count"}
                     className="input-field h-8 bg-canvas text-xs"
                   />
                 </div>
@@ -3376,6 +3442,7 @@ export default function ConverterApp({
                       );
                       setTableCells(newCells);
                     }}
+                    aria-label={t.tableCols || "Table Columns count"}
                     className="input-field h-8 bg-canvas text-xs"
                   />
                 </div>
@@ -3398,6 +3465,7 @@ export default function ConverterApp({
                             setTableCells(newCells);
                           }}
                           placeholder={`R${rIdx + 1}C${cIdx + 1}`}
+                          aria-label={`Table cell Row ${rIdx + 1} Column ${cIdx + 1}`}
                           className="w-full border border-hairline bg-canvas p-1 rounded font-mono text-[9px] outline-none focus:border-hairline-strong text-primary"
                         />
                       ))}

@@ -39,6 +39,9 @@ export default defineConfig({
   site: 'https://texttohandwriting.me',
   trailingSlash: 'never',
   output: 'static',
+  build: {
+    inlineStylesheets: 'always'
+  },
   vite: {
     plugins: [tailwindcss(), handleStaleOptimizeDeps()],
     resolve: {

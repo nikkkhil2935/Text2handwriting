@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "katex/dist/katex.min.css";
 
 /* Class-based dark mode: the .dark class on <html> is set from the system
    preference or a persisted user choice (see BaseLayout). */
