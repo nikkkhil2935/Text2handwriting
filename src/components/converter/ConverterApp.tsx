@@ -664,7 +664,7 @@ export default function ConverterApp({
   const [isItalic, setIsItalic] = useState(false);
   const [isUnderline, setIsUnderline] = useState(false);
   const [editMode, setEditMode] = useState<'edit' | 'preview'>('edit');
-  const [scale, setScale] = useState(1);
+  const [scale, setScale] = useState(0.6);
   const [isCanvasExpanded, setIsCanvasExpanded] = useState(false);
 
   // New Modals & PDF Import states
@@ -1513,13 +1513,12 @@ export default function ConverterApp({
 
     const observer = new ResizeObserver((entries) => {
       for (const entry of entries) {
-        setScale(entry.contentRect.width / 800);
+        if (entry.contentRect.width > 0) {
+          setScale(entry.contentRect.width / 800);
+        }
       }
     });
     observer.observe(container);
-
-    // Initial measurement
-    setScale(container.getBoundingClientRect().width / 800);
 
     return () => observer.disconnect();
   }, [editMode, paperStyle]);
@@ -2158,18 +2157,18 @@ export default function ConverterApp({
         <div className="w-full lg:w-[65%] flex flex-col items-center justify-start py-4 bg-canvas-soft border border-hairline rounded-lg shadow-sm min-h-[500px]">
 
           {/* Preview Header Bar */}
-          <div className={`w-full ${isCanvasExpanded ? 'max-w-[700px]' : 'max-w-[480px]'} flex items-center justify-between border-b border-hairline pb-2 mb-4 px-2 font-mono text-xs text-mute uppercase font-bold tracking-wider select-none transition-all duration-200`}>
+          <div className={`w-full ${isCanvasExpanded ? 'max-w-[700px]' : 'max-w-[480px]'} flex items-center justify-between border-b border-hairline pb-2 mb-4 px-2 font-mono text-xs text-mute uppercase font-bold tracking-wider select-none transition-[max-width] duration-200`}>
             <span className="flex items-center gap-1.5 text-primary">
               <span className={`w-2 h-2 rounded-full ${editMode === 'edit' ? 'bg-amber-500' : 'bg-emerald-500'}`}></span>
               {editMode === 'edit' ? t.editPaper : t.realismPreview}
             </span>
 
             <div className="flex items-center gap-3">
-              {pages.length > 0 && (
-                <span>
-                  {t.pageOf.replace('{0}', String(previewPageIdx + 1)).replace('{1}', String(pages.length))}
-                </span>
-              )}
+              <span className="min-w-[68px] text-right inline-block">
+                {pages.length > 0
+                  ? t.pageOf.replace('{0}', String(previewPageIdx + 1)).replace('{1}', String(pages.length))
+                  : t.pageOf.replace('{0}', '1').replace('{1}', '1')}
+              </span>
 
               {/* Sheet Width Expand / Focus Mode */}
               <button
@@ -2186,7 +2185,7 @@ export default function ConverterApp({
           {/* A4 Bounding Sheet Container */}
           <div
             id="preview-container"
-            className={`relative w-full ${isCanvasExpanded ? 'max-w-[700px]' : 'max-w-[480px]'} aspect-[800/1130] bg-white rounded border border-hairline shadow-md overflow-hidden select-none transition-all duration-200`}
+            className={`relative w-full ${isCanvasExpanded ? 'max-w-[700px]' : 'max-w-[480px]'} aspect-[800/1130] bg-white rounded border border-hairline shadow-md overflow-hidden select-none transition-[max-width] duration-200`}
           >
             {editMode === 'edit' ? (
               /* Inline Editable Textarea styled exactly like ruled notebook paper */

@@ -54,6 +54,18 @@ export default defineConfig({
         'katex'
       ],
       exclude: ['lucide-react']
+    },
+    build: {
+      chunkSizeWarningLimit: 1500,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('lucide-react')) {
+              return 'vendor-icons';
+            }
+          }
+        }
+      }
     }
   },
   integrations: [
