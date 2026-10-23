@@ -218,6 +218,8 @@ function cleanupSitemaps() {
     } catch (err) {
       logError(`Failed to cleanup sitemaps: ${err.message}`);
     }
+  } else if (fs.existsSync(sitemapTarget)) {
+    logSuccess(`Unified sitemap.xml already present at ${sitemapTarget}.`);
   } else {
     logWarning(`sitemap-0.xml not found at ${sitemap0}. Sitemap unification skipped.`);
   }
