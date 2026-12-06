@@ -219,6 +219,17 @@ self.onmessage = async function(e) {
     baselineOffset = 4
   } = e.data;
 
+  // Bound work before allocating canvas memory or loading fonts.
+  if (typeof text !== 'string' || text.length > 500000) throw new Error('Text exceeds the 500,000 character limit');
+  if (![paperWidth, paperHeight, dpiMultiplier, fontSize, lineHeight, gridSize].every(n => Number.isFinite(n) && n > 0)) {
+    throw new Error('Invalid rendering dimensions or spacing');
+  }
+  if (paperWidth * dpiMultiplier * paperHeight * dpiMultiplier > 25000000) throw new Error('Export resolution is too large');
+  if (!margins || ![margins.top, margins.bottom, margins.left, margins.right].every(n => Number.isFinite(n) && n >= 0)
+      || margins.left + margins.right >= paperWidth || margins.top + margins.bottom >= paperHeight) {
+    throw new Error('Margins leave no printable space');
+  }
+
   // 1. Ensure font is loaded
   let fontLoaded = false;
   if (customFonts && customFonts.length > 0) {
@@ -298,6 +309,7 @@ self.onmessage = async function(e) {
   const startNewPage = () => {
     if (currentPageLines.length > 0) {
       pages.push(currentPageLines);
+      if (pages.length >= 250) throw new Error('Document exceeds the 250 page limit');
       pageIdxForFlow = pages.length;
     }
     currentPageLines = [];
@@ -441,6 +453,7 @@ self.onmessage = async function(e) {
     pages.push([{ type: 'empty' }]);
   }
 
+  if (pages.length > 250) throw new Error('Document exceeds the 250 page limit');
   // 3. Render pages
   const renderedPagesBuffers = [];
 
