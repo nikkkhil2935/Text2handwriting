@@ -1,0 +1,17 @@
+language: en-US
+reviews:
+  profile: assertive
+  request_changes_workflow: true
+  high_level_summary: true
+  auto_review:
+    enabled: true
+    drafts: false
+  path_instructions:
+    - path: "public/workers/**"
+      instructions: "Check pagination, request ordering, font loading, memory limits and worker cleanup."
+    - path: "src/components/**"
+      instructions: "Check mobile accessibility, error handling, stale state, data privacy and regression coverage."
+    - path: "src/pages/**"
+      instructions: "Check canonical URLs, redirects, sitemap consistency, structured data and accessibility."
+chat:
+  auto_reply: true
