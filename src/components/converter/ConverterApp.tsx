@@ -1184,6 +1184,8 @@ export default function ConverterApp({
   };
 
   // Exporters
+  const exportInProgressRef = useRef(false);
+  const [exporting, setExporting] = useState(false);
   const [toast, setToast] = useState<{ message: string; isError?: boolean } | null>(null);
 
   const showToast = (message: string, isError = false) => {
@@ -1293,10 +1295,13 @@ export default function ConverterApp({
   };
 
   const handleDownloadImages = async () => {
+    if (exportInProgressRef.current) return;
+    exportInProgressRef.current = true;
+    setExporting(true);
     try {
       showToast('Compiling ZIP of handwritten pages...');
       const dpi = parseFloat(exportDpi);
-      let buffers = dpi === 1.0 && pagesBuffers.length > 0 ? pagesBuffers : await renderHighDpi(dpi);
+      const buffers = await renderHighDpi(dpi);
       if (!buffers || buffers.length === 0) {
         showToast('No handwritten pages to export. Please add some text.', true);
         return;
@@ -1307,15 +1312,18 @@ export default function ConverterApp({
       downloadBlob(zipBlob, 'handwritten-notes.zip');
       showToast('Downloaded ZIP successfully!');
     } catch (e) {
-      showToast('ZIP export failed.', true);
-    }
+      showToast(e instanceof Error ? e.message : 'ZIP export failed.', true);
+    } finally { exportInProgressRef.current = false; setExporting(false); }
   };
 
   const handleDownloadPdf = async () => {
+    if (exportInProgressRef.current) return;
+    exportInProgressRef.current = true;
+    setExporting(true);
     try {
       showToast('Compiling high fidelity PDF...');
       const dpi = parseFloat(exportDpi);
-      let buffers = dpi === 1.0 && pagesBuffers.length > 0 ? pagesBuffers : await renderHighDpi(dpi);
+      const buffers = await renderHighDpi(dpi);
       if (!buffers || buffers.length === 0) {
         showToast('No handwritten pages to export. Please add some text.', true);
         return;
@@ -1328,8 +1336,8 @@ export default function ConverterApp({
       showToast('Downloaded PDF successfully!');
     } catch (e) {
       console.error(e);
-      showToast('PDF export failed.', true);
-    }
+      showToast(e instanceof Error ? e.message : 'PDF export failed.', true);
+    } finally { exportInProgressRef.current = false; setExporting(false); }
   };
 
   const wordCount = text.trim() ? text.trim().split(/\s+/).filter(Boolean).length : 0;
@@ -1780,7 +1788,7 @@ export default function ConverterApp({
 
       {/* Toast Notification */}
       {toast && (
-        <div className={`fixed bottom-6 right-6 px-4 py-3 rounded-lg shadow-lg z-50 text-xs font-medium border flex items-center space-x-2 transition-all transform translate-y-0 ${toast.isError
+        <div role={toast.isError ? 'alert' : 'status'} className={`fixed bottom-6 right-6 px-4 py-3 rounded-lg shadow-lg z-50 text-xs font-medium border flex items-center space-x-2 transition-all transform translate-y-0 ${toast.isError
           ? 'bg-red-50 dark:bg-red-950 border-red-200 dark:border-red-900 text-red-600 dark:text-red-300'
           : 'bg-canvas border-hairline-strong text-primary'
           }`}>
@@ -1903,11 +1911,11 @@ export default function ConverterApp({
             onMouseEnter={() => import('../../lib/exporter')}
             onFocus={() => import('../../lib/exporter')}
             aria-label={`${t.exportPdf} - ${t.exportPdfTitle || 'Download PDF Document'}`}
-            disabled={rendering}
+            disabled={rendering || exporting}
             className="btn-primary h-8 px-3.5 text-[11px] flex items-center gap-1.5 font-bold cursor-pointer shadow-xs disabled:opacity-50"
             title={t.exportPdfTitle}
           >
-            {rendering ? <Loader2 size={12} className="animate-spin" /> : <Download size={12} />}
+            {rendering || exporting ? <Loader2 size={12} className="animate-spin" /> : <Download size={12} />}
             <span>{t.exportPdf}</span>
           </button>
         </div>
@@ -2477,6 +2485,7 @@ export default function ConverterApp({
 
                 <textarea
                   ref={textareaRef}
+                  aria-label="Document text"
                   value={text}
                   onChange={(e) => handleTextChange(e.target.value)}
                   placeholder="Type or paste your text directly on the page. Use Draft to save your text on this device."
@@ -3327,7 +3336,7 @@ export default function ConverterApp({
 
             <div className="grid grid-cols-2 gap-2 mt-3">
               <button
-                disabled={pagesBuffers.length === 0}
+                disabled={pagesBuffers.length === 0 || exporting || rendering}
                 onClick={handleDownloadImages}
                 onMouseEnter={() => import('../../lib/exporter')}
                 onFocus={() => import('../../lib/exporter')}
@@ -3336,7 +3345,7 @@ export default function ConverterApp({
                 {t.zipPngs}
               </button>
               <button
-                disabled={pagesBuffers.length === 0}
+                disabled={pagesBuffers.length === 0 || exporting || rendering}
                 onClick={handleDownloadPdf}
                 onMouseEnter={() => import('../../lib/exporter')}
                 onFocus={() => import('../../lib/exporter')}
