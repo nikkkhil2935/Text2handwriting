@@ -14,7 +14,7 @@
     "deploy": "astro build && node scripts/verify-build.js && wrangler pages deploy dist --branch main"
   },
   "dependencies": {
-    "@astrojs/react": "^5.0.7",
+    "@astrojs/react": "^7.1.9",
     "@tailwindcss/vite": "^4.3.5",
     "@types/katex": "^0.16.8",
     "astro": "^7.4.14",
