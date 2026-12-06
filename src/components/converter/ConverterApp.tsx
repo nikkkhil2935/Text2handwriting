@@ -1839,6 +1839,28 @@ export default function ConverterApp({
             <span className="hidden sm:inline">{t.copyText}</span>
           </button>
 
+          <details className="relative text-[11px] font-mono">
+            <summary className="btn-secondary h-8 px-2 flex items-center cursor-pointer">Draft</summary>
+            <div className="absolute z-40 right-0 top-full mt-1 w-56 bg-canvas border border-hairline rounded-md p-2 shadow-lg space-y-2">
+              <p className="text-mute">Save text only on this device. Avoid saving sensitive documents on shared devices.</p>
+              <button type="button" className="btn-secondary w-full p-2" onClick={() => {
+                try { localStorage.setItem('handwriting-local-draft-v1', text); showToast('Draft saved on this device'); }
+                catch { showToast('Unable to save draft on this device', true); }
+              }}>Save text draft</button>
+              <button type="button" className="btn-secondary w-full p-2" onClick={() => {
+                try { const saved = localStorage.getItem('handwriting-local-draft-v1');
+                  if (saved === null) { showToast('No saved draft found', true); return; }
+                  if (text !== saved && text.trim() && !window.confirm('Replace the current text with your saved draft?')) return;
+                  handleTextChange(saved); showToast('Draft restored'); }
+                catch { showToast('Unable to restore draft', true); }
+              }}>Restore text draft</button>
+              <button type="button" className="btn-secondary w-full p-2" onClick={() => {
+                try { localStorage.removeItem('handwriting-local-draft-v1'); showToast('Saved draft removed'); }
+                catch { showToast('Unable to remove draft', true); }
+              }}>Remove saved draft</button>
+            </div>
+          </details>
+
           {/* Clear Sheet */}
           <button
             onClick={clearSheetText}
@@ -2446,7 +2468,7 @@ export default function ConverterApp({
                   ref={textareaRef}
                   value={text}
                   onChange={(e) => handleTextChange(e.target.value)}
-                  placeholder="Type or paste your text directly on the page. All edits are saved instantly..."
+                  placeholder="Type or paste your text directly on the page. Use Draft to save your text on this device."
                   style={{
                     position: 'absolute',
                     left: 0,
