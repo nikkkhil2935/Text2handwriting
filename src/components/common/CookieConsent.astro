@@ -3,6 +3,8 @@
 
 <div
   id="cookie-consent-banner"
+  inert
+  aria-hidden="true"
   class="fixed bottom-6 right-6 z-50 max-w-sm w-full bg-canvas/90 backdrop-blur-md border border-hairline rounded-lg p-5 shadow-lg translate-y-12 opacity-0 pointer-events-none transition-all duration-300 ease-out flex flex-col gap-4"
 >
   <div class="space-y-1">
@@ -50,6 +52,8 @@
     if (!consent) {
       // Show the banner after page settlement
       setTimeout(() => {
+        banner.inert = false;
+        banner.removeAttribute('aria-hidden');
         banner.classList.remove('translate-y-12', 'opacity-0', 'pointer-events-none');
       }, 2500);
     }
@@ -79,6 +83,9 @@
     });
 
     function hideBanner() {
+      if (banner.contains(document.activeElement)) document.activeElement.blur();
+      banner.inert = true;
+      banner.setAttribute('aria-hidden', 'true');
       banner.classList.add('translate-y-12', 'opacity-0', 'pointer-events-none');
     }
   })();
