@@ -30,8 +30,9 @@ const canonicalUrl = post
   : `https://texttohandwriting.me${redirectTarget}`;
 
 // Related posts resolver
-const relatedPosts = post 
-  ? BLOG_POSTS.filter(p => p.slug !== post.slug && (post.relatedSlugs?.includes(p.slug) || p.category === post.category)).slice(0, 4)
+const relatedPosts = post
+  ? BLOG_POSTS.filter(p => p.slug !== post.slug && (post.relatedSlugs?.includes(p.slug) || p.category === post.category))
+      .sort((a, b) => Number(post.relatedSlugs?.includes(b.slug)) - Number(post.relatedSlugs?.includes(a.slug))).slice(0, 4)
   : [];
 
 // Structured data for the article page
@@ -40,7 +41,8 @@ const articleSchema = post ? {
   '@type': 'BlogPosting',
   'headline': post.title,
   'description': post.description,
-  'datePublished': post.date,
+  'mainEntityOfPage': { '@type': 'WebPage', '@id': canonicalUrl },
+  'inLanguage': 'en',
   'author': {
     '@type': 'Person',
     'name': post.author || 'Nikhil Patil',
@@ -90,6 +92,7 @@ const articleSchema = post ? {
     activeTab="blog"
     canonicalUrl={canonicalUrl}
     schema={articleSchema}
+    ogType="article"
   >
     <article class="max-w-3xl mx-auto space-y-6">
       
