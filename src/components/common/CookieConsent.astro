@@ -4,6 +4,8 @@
 <div
   id="cookie-consent-banner"
   inert
+  role="region"
+  aria-label="Cookie preferences"
   aria-hidden="true"
   class="fixed bottom-6 right-6 z-50 max-w-sm w-full bg-canvas/90 backdrop-blur-md border border-hairline rounded-lg p-5 shadow-lg translate-y-12 opacity-0 pointer-events-none transition-all duration-300 ease-out flex flex-col gap-4"
 >
@@ -49,23 +51,30 @@
     } catch (e) {
       // localStorage unavailable or restricted
     }
+    const preferencesButton = document.getElementById('open-cookie-preferences');
+    function showBanner() {
+      banner.inert = false;
+      banner.removeAttribute('aria-hidden');
+      banner.classList.remove('translate-y-12', 'opacity-0', 'pointer-events-none');
+    }
+    preferencesButton?.addEventListener('click', () => { showBanner(); declineBtn.focus(); });
     if (!consent) {
       // Show the banner after page settlement
       setTimeout(() => {
-        banner.inert = false;
-        banner.removeAttribute('aria-hidden');
-        banner.classList.remove('translate-y-12', 'opacity-0', 'pointer-events-none');
+        if (!consent) showBanner();
       }, 2500);
     }
 
     acceptBtn.addEventListener('click', () => {
       try {
         localStorage.setItem('cookie-consent', 'accepted');
+        consent = 'accepted';
       } catch (e) {
         // storage unavailable
       }
       // Load analytics now that consent was granted. Ad units listen for the
       // consent event and load the AdSense SDK lazily at the slot sites.
+      window['ga-disable-G-TEY89MX99W'] = false;
       if (window.__loadAnalytics) {
         window.__loadAnalytics();
       }
@@ -74,16 +83,20 @@
     });
 
     declineBtn.addEventListener('click', () => {
+      const wasAccepted = consent === 'accepted';
+      window['ga-disable-G-TEY89MX99W'] = true;
       try {
         localStorage.setItem('cookie-consent', 'declined');
+        consent = 'declined';
       } catch (e) {
         // storage unavailable
       }
       hideBanner();
+      if (wasAccepted) window.location.reload();
     });
 
     function hideBanner() {
-      if (banner.contains(document.activeElement)) document.activeElement.blur();
+      if (banner.contains(document.activeElement)) preferencesButton?.focus();
       banner.inert = true;
       banner.setAttribute('aria-hidden', 'true');
       banner.classList.add('translate-y-12', 'opacity-0', 'pointer-events-none');
