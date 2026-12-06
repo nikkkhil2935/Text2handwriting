@@ -171,6 +171,8 @@ function getLineFlowSegment(pageIdx, lineY, elements, w, h, mLeft, mRight, lineM
 }
 
 self.onmessage = async function(e) {
+  const requestId = e.data.requestId;
+  try {
   const {
     text,
     fontName,
@@ -233,6 +235,7 @@ self.onmessage = async function(e) {
         fontLoaded = true;
       } catch (err) {
         console.error(`Worker failed to load custom font ${customFont.name}:`, err);
+        if (!fontUrl) throw new Error(`Font load failure: ${fontName}`);
       }
     }
   }
@@ -240,7 +243,7 @@ self.onmessage = async function(e) {
   if (!fontLoaded && fontName && fontUrl) {
     const ok = await loadFontInWorker(fontName, fontUrl);
     if (!ok) {
-      self.postMessage({ type: 'error', message: `Font load failure: ${fontName}` });
+      self.postMessage({ type: 'error', requestId, message: `Font load failure: ${fontName}` });
       return;
     }
   }
@@ -743,7 +746,10 @@ self.onmessage = async function(e) {
     renderedPagesBuffers.push(buffer);
   }
 
-  self.postMessage({ type: 'success', pages: renderedPagesBuffers }, renderedPagesBuffers);
+  self.postMessage({ type: 'success', requestId, pages: renderedPagesBuffers }, renderedPagesBuffers);
+  } catch (err) {
+    self.postMessage({ type: 'error', requestId, message: err instanceof Error ? err.message : String(err) });
+  }
 };
 
 // Paper drawer function

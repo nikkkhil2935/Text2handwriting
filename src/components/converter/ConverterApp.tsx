@@ -759,7 +759,7 @@ export default function ConverterApp({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   // Tracks which font buffers were already posted to the persistent worker so
   // re-renders don't re-send (and re-clone) them on every keystroke.
-  const sentFontKeysRef = useRef<Set<string>>(new Set());
+  const renderGenerationRef = useRef(0);
 
   const insertTextAtCursor = (insertedText: string) => {
     const el = textareaRef.current;
@@ -844,7 +844,8 @@ export default function ConverterApp({
     workerRef.current = new Worker('/workers/render.worker.js');
 
     workerRef.current.onmessage = (e) => {
-      const { type, pages: buffers, message } = e.data;
+      const { type, pages: buffers, message, requestId } = e.data;
+      if (requestId !== renderGenerationRef.current) return;
 
       if (type === 'success') {
         // Revoke old object URLs after a short delay to let browser transition images smoothly
@@ -876,12 +877,17 @@ export default function ConverterApp({
     };
 
     return () => {
+      renderGenerationRef.current++;
+      if (renderTimeoutRef.current !== null) window.clearTimeout(renderTimeoutRef.current);
       workerRef.current?.terminate();
+      workerRef.current = null;
+      pagesRef.current.forEach(URL.revokeObjectURL);
     };
   }, []);
 
   // Debounced trigger to post settings to worker
   const triggerRender = () => {
+    const requestId = ++renderGenerationRef.current;
     if (renderTimeoutRef.current) {
       window.clearTimeout(renderTimeoutRef.current);
     }
@@ -889,6 +895,7 @@ export default function ConverterApp({
     setRendering(true);
 
     renderTimeoutRef.current = window.setTimeout(async () => {
+      try {
       const font = FONTS.find(f => f.family === fontFamily);
       const fontName = fontFamily;
       const fontUrl = font ? font.path : '';
@@ -904,20 +911,19 @@ export default function ConverterApp({
       // Prepare overlay elements for worker
       const workerElements = await prepareElementsForWorker(canvasElements);
 
-      const sentKeys = sentFontKeysRef.current;
-      const unsentCustom = customFonts.filter(cf => !sentKeys.has(cf.name));
-      unsentCustom.forEach(cf => sentKeys.add(cf.name));
-      let includeCurrentBuffer = false;
-      if (fontBuffer && !sentKeys.has(fontFamily)) {
-        includeCurrentBuffer = true;
-        sentKeys.add(fontFamily);
+      if (requestId !== renderGenerationRef.current) {
+        workerElements.forEach(el => el.bitmap?.close());
+        return;
       }
-      const customFontsPayload = [
-        ...unsentCustom.map(cf => ({ name: cf.name, buffer: cf.buffer })),
-        ...(includeCurrentBuffer ? [{ name: fontFamily, buffer: fontBuffer }] : [])
-      ];
+      // Send the selected custom font on each request; the worker caches successful loads.
+      const customFontsPayload = customFonts.filter(cf => cf.name === fontFamily)
+        .map(cf => ({ name: cf.name, buffer: cf.buffer }));
+      if (fontBuffer && !customFontsPayload.some(cf => cf.name === fontFamily)) {
+        customFontsPayload.push({ name: fontFamily, buffer: fontBuffer });
+      }
 
       const payload = {
+        requestId,
         text,
         fontName,
         fontUrl,
@@ -971,6 +977,12 @@ export default function ConverterApp({
       });
 
       workerRef.current?.postMessage(payload, transferList);
+      } catch (err) {
+        if (requestId === renderGenerationRef.current) {
+          setError(err instanceof Error ? err.message : 'Failed to prepare preview');
+          setRendering(false);
+        }
+      }
     }, 250);
   };
 
@@ -1151,8 +1163,14 @@ export default function ConverterApp({
 
   // Run render specifically at high DPI to export
   const renderHighDpi = async (dpi: number): Promise<ArrayBuffer[]> => {
-    return new Promise(async (resolve, reject) => {
+    const workerElements = await prepareElementsForWorker(canvasElements);
+    return new Promise((resolve, reject) => {
       const exportWorker = new Worker('/workers/render.worker.js');
+      const timeout = window.setTimeout(() => {
+        exportWorker.terminate();
+        reject(new Error('Export timed out. Try fewer pages or a lower resolution.'));
+      }, 120000);
+      const cleanup = () => { window.clearTimeout(timeout); exportWorker.terminate(); };
       const font = FONTS.find(f => f.family === fontFamily);
       const fontName = fontFamily;
       const fontUrl = font ? font.path : '';
@@ -1165,12 +1183,9 @@ export default function ConverterApp({
         paperHeight = 1318;
       }
 
-      // Prepare overlay elements for worker
-      const workerElements = await prepareElementsForWorker(canvasElements);
-
       exportWorker.onmessage = (e) => {
         const { type, pages: buffers, message } = e.data;
-        exportWorker.terminate();
+        cleanup();
         if (type === 'success') {
           resolve(buffers);
         } else {
@@ -1179,7 +1194,7 @@ export default function ConverterApp({
       };
 
       exportWorker.onerror = (err) => {
-        exportWorker.terminate();
+        cleanup();
         reject(err instanceof Error ? err : new Error((err as ErrorEvent).message || 'Worker render error'));
       };
 
@@ -1197,6 +1212,7 @@ export default function ConverterApp({
         customFontsPayload.push({ name: fontFamily, buffer: fontBuffer });
       }
 
+      try {
       exportWorker.postMessage({
         text,
         fontName,
@@ -1242,6 +1258,7 @@ export default function ConverterApp({
         isUnderline,
         baselineOffset
       }, transferList);
+      } catch (err) { cleanup(); reject(err); }
     });
   };
 

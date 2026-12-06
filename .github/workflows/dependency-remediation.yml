@@ -1,0 +1,49 @@
+name: Dependency remediation
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/production-hardening]
+    paths:
+      - '.github/workflows/dependency-remediation.yml'
+permissions:
+  contents: read
+concurrency:
+  group: dependency-remediation
+  cancel-in-progress: false
+jobs:
+  upgrade:
+    if: github.ref == 'refs/heads/fix/production-hardening'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/production-hardening
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve patched dependencies
+        run: |
+          npm ci
+          npm uninstall @astrojs/cloudflare @astrojs/sitemap
+          npm install astro@7.4.14 katex@0.19.1
+          npm install --save-dev wrangler@latest vitest@latest
+          npm audit fix --package-lock-only || true
+          npm ci
+      - name: Verify upgraded application
+        run: |
+          npm test
+          node --check public/workers/render.worker.js
+          npm run build
+          node scripts/verify-build.js
+          npm audit --audit-level=high
+      - name: Commit verified dependency changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "fix(deps): update vulnerable packages and verified lockfile"
+          git push origin HEAD:fix/production-hardening

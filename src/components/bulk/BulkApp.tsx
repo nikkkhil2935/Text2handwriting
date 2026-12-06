@@ -359,6 +359,11 @@ export default function BulkApp() {
     const renderDoc = (doc: DocumentItem): Promise<ArrayBuffer[]> => {
       return new Promise((resolve, reject) => {
         const worker = new Worker('/workers/render.worker.js');
+        const timeout = window.setTimeout(() => {
+          worker.terminate();
+          reject(new Error('Document rendering timed out'));
+        }, 120000);
+        const cleanup = () => { window.clearTimeout(timeout); worker.terminate(); };
         const fontName = doc.overrideSettings?.fontFamily || globalFont;
         const font = FONTS.find(f => f.family === fontName) || FONTS[0];
         const docBaselineOffset = doc.overrideSettings?.fontFamily
@@ -375,7 +380,7 @@ export default function BulkApp() {
 
         worker.onmessage = (e) => {
           const { type, pages, message } = e.data;
-          worker.terminate();
+          cleanup();
           if (type === 'success') {
             resolve(pages);
           } else {
@@ -384,7 +389,7 @@ export default function BulkApp() {
         };
 
         worker.onerror = (err) => {
-          worker.terminate();
+          cleanup();
           reject(err instanceof Error ? err : new Error((err as ErrorEvent).message || 'Worker render error'));
         };
 
@@ -393,6 +398,7 @@ export default function BulkApp() {
           customFontsPayload.push({ name: fontName, buffer: fontBuffers[fontName] });
         }
 
+        try {
         worker.postMessage({
           text: doc.text,
           fontName: font.family,
@@ -423,6 +429,7 @@ export default function BulkApp() {
           paperHeight,
           baselineOffset: docBaselineOffset
         });
+        } catch (err) { cleanup(); reject(err); }
       });
     };
 

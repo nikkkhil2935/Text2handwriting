@@ -3,7 +3,6 @@ import { BLOG_POSTS } from '../lib/blog-data';
 
 export const GET: APIRoute = async () => {
   const siteUrl = 'https://texttohandwriting.me';
-  const currentDate = new Date().toISOString().split('T')[0];
 
   const staticPages = [
     { url: '', priority: '1.0', changefreq: 'daily' },
@@ -46,17 +45,16 @@ ${allUrls.map(item => {
   const isMultilingual = ['', '/en', '/hi', '/es', '/fr', '/de', '/pt', '/id', '/ar'].includes(item.url);
   const alternates = isMultilingual ? `
     <xhtml:link rel="alternate" hreflang="x-default" href="${siteUrl}/" />
-    <xhtml:link rel="alternate" hreflang="en" href="${siteUrl}/en" />
-    <xhtml:link rel="alternate" hreflang="hi" href="${siteUrl}/hi" />
-    <xhtml:link rel="alternate" hreflang="es" href="${siteUrl}/es" />
-    <xhtml:link rel="alternate" hreflang="fr" href="${siteUrl}/fr" />
-    <xhtml:link rel="alternate" hreflang="de" href="${siteUrl}/de" />
-    <xhtml:link rel="alternate" hreflang="pt" href="${siteUrl}/pt" />
-    <xhtml:link rel="alternate" hreflang="id" href="${siteUrl}/id" />
-    <xhtml:link rel="alternate" hreflang="ar" href="${siteUrl}/ar" />` : '';
+    <xhtml:link rel="alternate" hreflang="en" href="${siteUrl}/en/" />
+    <xhtml:link rel="alternate" hreflang="hi" href="${siteUrl}/hi/" />
+    <xhtml:link rel="alternate" hreflang="es" href="${siteUrl}/es/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="${siteUrl}/fr/" />
+    <xhtml:link rel="alternate" hreflang="de" href="${siteUrl}/de/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="${siteUrl}/pt/" />
+    <xhtml:link rel="alternate" hreflang="id" href="${siteUrl}/id/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="${siteUrl}/ar/" />` : '';
   return `  <url>
-    <loc>${siteUrl}${item.url}</loc>${alternates}
-    <lastmod>${currentDate}</lastmod>
+    <loc>${siteUrl}${item.url}/</loc>${alternates}
     <changefreq>${item.changefreq}</changefreq>
     <priority>${item.priority}</priority>
   </url>`;
