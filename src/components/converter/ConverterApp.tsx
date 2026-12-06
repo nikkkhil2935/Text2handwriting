@@ -760,6 +760,8 @@ export default function ConverterApp({
   // Tracks which font buffers were already posted to the persistent worker so
   // re-renders don't re-send (and re-clone) them on every keystroke.
   const renderGenerationRef = useRef(0);
+  const activeRenderRef = useRef(false);
+  const createPreviewWorkerRef = useRef<(() => Worker) | null>(null);
 
   const insertTextAtCursor = (insertedText: string) => {
     const el = textareaRef.current;
@@ -841,9 +843,11 @@ export default function ConverterApp({
 
   // Initialize Web Worker
   useEffect(() => {
-    workerRef.current = new Worker('/workers/render.worker.js');
-
-    workerRef.current.onmessage = (e) => {
+    const createWorker = () => {
+      const worker = new Worker('/workers/render.worker.js');
+      worker.onmessage = (e) => {
+      if (worker !== workerRef.current) return;
+      activeRenderRef.current = false;
       const { type, pages: buffers, message, requestId } = e.data;
       if (requestId !== renderGenerationRef.current) return;
 
@@ -870,13 +874,21 @@ export default function ConverterApp({
       }
     };
 
-    workerRef.current.onerror = (e) => {
+    worker.onerror = (e) => {
+      if (worker !== workerRef.current) return;
+      activeRenderRef.current = false;
       console.error('Render worker error:', e);
       setError('Worker encountered an error while rendering.');
       setRendering(false);
     };
+      return worker;
+    };
+    createPreviewWorkerRef.current = createWorker;
+    workerRef.current = createWorker();
 
     return () => {
+      createPreviewWorkerRef.current = null;
+      activeRenderRef.current = false;
       renderGenerationRef.current++;
       if (renderTimeoutRef.current !== null) window.clearTimeout(renderTimeoutRef.current);
       workerRef.current?.terminate();
@@ -976,7 +988,14 @@ export default function ConverterApp({
         }
       });
 
-      workerRef.current?.postMessage(payload, transferList);
+      // Stop obsolete CPU-intensive rendering before dispatching a new generation.
+      if (activeRenderRef.current) {
+        workerRef.current?.terminate();
+        workerRef.current = createPreviewWorkerRef.current?.() ?? null;
+      }
+      if (!workerRef.current) throw new Error('Preview worker is unavailable');
+      workerRef.current.postMessage(payload, transferList);
+      activeRenderRef.current = true;
       } catch (err) {
         if (requestId === renderGenerationRef.current) {
           setError(err instanceof Error ? err.message : 'Failed to prepare preview');
