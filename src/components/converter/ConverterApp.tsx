@@ -34,9 +34,12 @@ const loadPdfJs = (): Promise<any> => {
 
 // Client-side text extraction preserving lines and page breaks
 const extractTextFromPdf = async (file: File): Promise<string> => {
+  if (file.size > 25 * 1024 * 1024) throw new Error('PDF exceeds the 25 MB limit');
   const pdfjsLib = await loadPdfJs();
   const arrayBuffer = await file.arrayBuffer();
   const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+  try {
+  if (pdf.numPages > 250) throw new Error('PDF exceeds the 250 page limit');
   let fullText = '';
   
   for (let i = 1; i <= pdf.numPages; i++) {
@@ -47,6 +50,7 @@ const extractTextFromPdf = async (file: File): Promise<string> => {
     // Group items by line based on their vertical Y coordinate
     const linesMap: Record<number, any[]> = {};
     items.forEach(item => {
+      if (!item.transform || typeof item.str !== 'string') return;
       const y = Math.round(item.transform[5]);
       if (!linesMap[y]) {
         linesMap[y] = [];
@@ -71,8 +75,11 @@ const extractTextFromPdf = async (file: File): Promise<string> => {
       fullText += '\n---page break---\n';
     }
     fullText += pageText;
+    if (fullText.length > 500000) throw new Error('Extracted text exceeds the character limit');
   }
+  if (!fullText.replaceAll('---page break---', '').trim()) throw new Error('No selectable text found. Scanned PDFs require OCR.');
   return fullText;
+  } finally { await pdf.destroy(); }
 };
 
 interface Preset {
@@ -710,7 +717,9 @@ export default function ConverterApp({
     const file = e.target.files?.[0];
     if (!file) return;
 
+    if (file.size > 5 * 1024 * 1024) { showToast('Font exceeds the 5 MB limit', true); e.target.value = ''; return; }
     const reader = new FileReader();
+    reader.onerror = () => showToast('Could not read font file', true);
     reader.onload = async (event) => {
       try {
         const buffer = event.target?.result as ArrayBuffer;
@@ -1140,7 +1149,9 @@ export default function ConverterApp({
     if (!file) return;
 
     try {
+      if (file.size > 15 * 1024 * 1024) throw new Error('Image exceeds the 15 MB limit');
       const bitmap = await createImageBitmap(file);
+      if (bitmap.width * bitmap.height > 20000000) { bitmap.close(); throw new Error('Image exceeds the 20 megapixel limit'); }
       setCustomBgBitmap(bitmap);
       if (customBgUrl) URL.revokeObjectURL(customBgUrl);
       setCustomBgUrl(URL.createObjectURL(file));
@@ -1149,7 +1160,7 @@ export default function ConverterApp({
       showToast(`Uploaded background: ${file.name}`);
     } catch (err) {
       console.error('Failed to parse uploaded image', err);
-      showToast('Error uploading background image', true);
+      showToast(err instanceof Error ? err.message : 'Error uploading background image', true);
     }
   };
 
@@ -2054,7 +2065,7 @@ export default function ConverterApp({
                     showToast('PDF text imported successfully!');
                   } catch (err) {
                     console.error(err);
-                    showToast('Failed to parse PDF.', true);
+                    showToast(err instanceof Error ? err.message : 'Failed to parse PDF.', true);
                   } finally {
                     setIsPdfImporting(false);
                     if (e.target) e.target.value = '';
