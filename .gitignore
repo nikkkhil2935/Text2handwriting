@@ -25,3 +25,10 @@ pnpm-debug.log*
 
 # local app data
 .freebuff/
+
+# Local runtime state and secrets
+.wrangler/
+.env.*
+!.env.example
+playwright-report/
+test-results/
