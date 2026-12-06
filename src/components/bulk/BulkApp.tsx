@@ -244,11 +244,14 @@ export default function BulkApp() {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    if (file.size > 5 * 1024 * 1024) { showToast('File exceeds the 5 MB limit.', true); e.target.value = ''; return; }
     const reader = new FileReader();
+    reader.onerror = () => showToast('Could not read import file.', true);
     reader.onload = (event) => {
       const content = event.target?.result as string;
       if (file.name.endsWith('.csv')) {
         const rows = parseCsv(content);
+        if (rows.length > 501) { showToast('CSV imports are limited to 500 documents.', true); return; }
         if (rows.length === 0) {
           showToast('CSV file is empty.', true);
           return;
@@ -289,11 +292,11 @@ export default function BulkApp() {
           return;
         }
 
-        setDocs([...docs, ...newDocs]);
+        setDocs(previous => [...previous, ...newDocs]);
         showToast(`Imported ${newDocs.length} documents from CSV.`);
       } else {
         // TXT: Treat file as one document
-        setDocs([...docs, {
+        setDocs(previous => [...previous, {
           id: String(Date.now()),
           title: file.name.replace(/\.txt$/, ''),
           text: content,
