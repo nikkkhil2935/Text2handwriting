@@ -1,0 +1,21 @@
+name: Build and SEO verification
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: node --test tests/buildLinks.node.test.mjs
+      - run: npm test
+      - run: npm run build
+      - run: node scripts/verify-build.js
+      - run: npm audit --audit-level=low
