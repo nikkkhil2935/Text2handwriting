@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { resolveLocalBuildLink } from './lib/buildLinks.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { getSiteBaseFromSitemap, buildSitemapIndexXml } from './lib/sitemap.js';
@@ -48,56 +49,7 @@ function getFilesRecursively(dir, fileList = []) {
 
 // Resolve a relative/absolute URL to a physical file path in dist/
 function resolveUrlToFilePath(currentFile, targetUrl) {
-  // Strip query params and hashes
-  const cleanUrl = targetUrl.split('?')[0].split('#')[0];
-
-  if (!cleanUrl) {
-    return null;
-  }
-
-  // Handle absolute paths starting with /
-  if (cleanUrl.startsWith('/')) {
-    const absolutePath = path.join(DIST_DIR, cleanUrl);
-    
-    // Check if it matches a direct file (e.g. /favicon.ico)
-    if (fs.existsSync(absolutePath) && !fs.statSync(absolutePath).isDirectory()) {
-      return absolutePath;
-    }
-
-    // Check if it is a directory routing (e.g. /about-us -> /about-us/index.html)
-    const indexHtmlPath = path.join(absolutePath, 'index.html');
-    if (fs.existsSync(indexHtmlPath)) {
-      return indexHtmlPath;
-    }
-
-    // Check if it is a .html file without extension (e.g. /about-us -> /about-us.html)
-    const htmlFilePath = absolutePath + '.html';
-    if (fs.existsSync(htmlFilePath)) {
-      return htmlFilePath;
-    }
-
-    return absolutePath; // return the best guess so we can report file not found
-  }
-
-  // Handle relative paths
-  const currentDir = path.dirname(currentFile);
-  const resolvedPath = path.resolve(currentDir, cleanUrl);
-
-  if (fs.existsSync(resolvedPath) && !fs.statSync(resolvedPath).isDirectory()) {
-    return resolvedPath;
-  }
-
-  const indexHtmlPath = path.join(resolvedPath, 'index.html');
-  if (fs.existsSync(indexHtmlPath)) {
-    return indexHtmlPath;
-  }
-
-  const htmlFilePath = resolvedPath + '.html';
-  if (fs.existsSync(htmlFilePath)) {
-    return htmlFilePath;
-  }
-
-  return resolvedPath;
+  return resolveLocalBuildLink(DIST_DIR, currentFile, targetUrl);
 }
 
 function verifyHtmlFile(filePath) {
@@ -240,6 +192,7 @@ function main() {
   const htmlFiles = allFiles.filter(f => f.endsWith('.html'));
 
   console.log(`Found ${htmlFiles.length} HTML pages to verify.`);
+  if (htmlFiles.length === 0) logError('Build contains no HTML pages.');
 
   for (const htmlFile of htmlFiles) {
     verifyHtmlFile(htmlFile);

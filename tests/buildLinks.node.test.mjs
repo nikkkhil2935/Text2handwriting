@@ -1,0 +1,20 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { resolveLocalBuildLink } from '../scripts/lib/buildLinks.js';
+test('resolves static routes and encoded filenames but rejects missing and out-of-tree files', t => {
+ const temp=fs.mkdtempSync(path.join(os.tmpdir(),'build-links-'));
+ t.after(()=>fs.rmSync(temp,{recursive:true,force:true}));
+ const root=path.join(temp,'dist');fs.mkdirSync(path.join(root,'guide'),{recursive:true});
+ for(const file of ['index.html','guide/index.html','guide/a b.pdf']) fs.writeFileSync(path.join(root,file),'test');
+ fs.writeFileSync(path.join(temp,'outside.html'),'outside');
+ const current=path.join(root,'guide/index.html');
+ assert.equal(resolveLocalBuildLink(root,current,'/guide/?x=1#intro'),current);
+ assert.equal(resolveLocalBuildLink(root,current,'a%20b.pdf'),path.join(root,'guide/a b.pdf'));
+ assert.equal(resolveLocalBuildLink(root,current,'../../outside.html'),null);
+ assert.equal(resolveLocalBuildLink(root,current,'/missing'),null);
+ assert.equal(resolveLocalBuildLink(root,current,'/%ZZ'),null);
+ assert.equal(resolveLocalBuildLink(root,current,'https://other.invalid/'),null);
+});
