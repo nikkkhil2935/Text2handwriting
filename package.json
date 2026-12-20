@@ -14,13 +14,13 @@
     "deploy": "astro build && node scripts/verify-build.js && wrangler pages deploy dist --branch main"
   },
   "dependencies": {
-    "@astrojs/react": "^7.1.9",
+    "@astrojs/react": "^7.1.10",
     "@tailwindcss/vite": "^4.3.5",
     "@types/katex": "^0.16.8",
-    "astro": "^7.4.14",
+    "astro": "^7.5.2",
     "jszip": "^3.10.2",
     "katex": "^0.19.1",
-    "lucide-react": "^1.87.0",
+    "lucide-react": "^1.94.0",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
@@ -28,9 +28,9 @@
     "tailwindcss": "^4.3.0"
   },
   "devDependencies": {
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "vitest": "^5.1.2",
-    "wrangler": "^4.171.0"
+    "wrangler": "^4.175.0"
   }
 }
